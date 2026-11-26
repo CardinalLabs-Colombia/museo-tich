@@ -19,7 +19,7 @@
     position.z = clamp(position.z + z * Math.cos(angle) - x * Math.sin(angle));
   }
   function showScene() {
-    container.innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" inspector="url: " renderer="antialias: true" background="color: #eee9db">
+    container.innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" inspector="url: " cursor="rayOrigin: mouse" raycaster="objects: .interactive" renderer="antialias: true" background="color: #eee9db">
       <a-entity light="type: ambient; color: #fff; intensity: 0.8"></a-entity><a-entity light="type: directional; intensity: 0.7" position="2 6 4"></a-entity>
       <a-plane rotation="-90 0 0" width="10" height="10" color="#c6b99e"></a-plane>
       <a-box position="0 2 -5" width="10" height="4" depth=".15" color="#eee9df"></a-box>
@@ -45,13 +45,17 @@
       if(lines.length === 2 && index < 2) { ctx.fillText(lines[0]+' para',55,235); ctx.fillText(lines[1],55,300); } else { lines.forEach((line,i)=>ctx.fillText(line,55,235+i*65)); }
       ctx.fillStyle='#e3daca'; ctx.font='26px sans-serif'; ctx.fillText(panel.text,55,460,900);
       const entity = document.createElement('a-plane'); entity.setAttribute('position', panel.x + ' 2 -4.86'); entity.setAttribute('width','2.7'); entity.setAttribute('height','1.7'); entity.setAttribute('material', 'shader: flat'); entity.setAttribute('src', canvas.toDataURL('image/png')); scene.appendChild(entity);
+      entity.classList.add('interactive');
+      entity.addEventListener('click', () => {
+        document.querySelectorAll('.philosophy-grid article')[index]?.scrollIntoView({ block: 'start' });
+      });
     });
     [-3,0,3].forEach((z) => { for (const side of [-1,1]) { const frame=document.createElement('a-box'); frame.setAttribute('position',side*4.87+' 2 '+z); frame.setAttribute('width','.1'); frame.setAttribute('height','1.5'); frame.setAttribute('depth','2'); frame.setAttribute('color','#c8aa6d'); scene.appendChild(frame); } });
     scene.addEventListener('loaded',()=>{status.textContent='Recorrido listo. Usa los controles para moverte.'},{once:true});
   }
   start.addEventListener('click', () => {
     wrapper.hidden=false; start.hidden=true; status.textContent='Cargando el recorrido…';
-    if (scene) { wrapper.scrollIntoView({block:'start',behavior:'smooth'}); return; }
+    if (scene) { wrapper.scrollIntoView({block:'start'}); return; }
     if (loading) return;
     try { const canvas=document.createElement('canvas'); if (!window.WebGLRenderingContext || !(canvas.getContext('webgl2') || canvas.getContext('webgl'))) throw Error(); }
     catch { status.textContent='El recorrido 3D no está disponible en este dispositivo. Los textos se encuentran a continuación.'; return; }

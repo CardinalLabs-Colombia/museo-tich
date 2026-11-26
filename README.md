@@ -2,6 +2,8 @@
 
 Museo estático construido con Astro. Las salas están en `src/content/salas/` y la Sala 01 ofrece un recorrido en A-Frame con alternativa HTML. La obra y el código se alojan en el propio repositorio.
 
+La dirección visual, las versiones de las skills y los resultados de verificación se describen en [DISENO-Y-VERIFICACION.md](DISENO-Y-VERIFICACION.md). Las capturas de las ocho páginas están en `capturas-verificacion/final/`.
+
 ## Probar en el equipo
 
 Instala Node.js 24.19.0 y npm 11.17.0 y ejecuta:
