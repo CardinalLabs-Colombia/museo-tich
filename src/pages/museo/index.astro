@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const salas = (await getCollection('salas')).sort((a,b) => a.data.numero-b.data.numero);
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Recepción">
+<section class="reception-hero"><div class="shell"><p class="eyebrow light">Recepción · 2026</p><h1>Tich School <em>Crea</em></h1><p>Voces, lecturas y experiencias · Calendarios A y B</p><a class="button outline-light" href={base + 'museo/de-lectores-a-creadores-2026/#recorrido'}>Explorar el recorrido 3D ↗</a></div></section>
+<section class="shell host-section"><div class="section-heading"><div><p class="eyebrow">Nuestros anfitriones</p><h2>Bienvenidos al museo</h2></div><p>Una comunidad, muchas historias.</p></div>
+<div class="hosts"><div class="host"><span class="host-avatar">JL</span><div><h3>J.L. Santoz</h3><p>Anfitrión digital</p></div></div><div class="host"><span class="host-avatar sofia">S</span><div><h3>Sofía</h3><p>Anfitriona digital</p></div></div></div>
+<blockquote>«Somos parte de una comunidad que cree en el poder de las historias, la lectura y la creatividad. Te invitamos a recorrer este museo y descubrir las voces de nuestros estudiantes.»</blockquote>
+<details class="audio-details"><summary>Escuchar a J.L. Santoz</summary><p>«Hola. Soy J. L. Santoz, anfitrión digital de este museo».</p><audio controls preload="none" src={base + 'recursos/jl-santoz.mp3'}>Tu navegador no admite audio.</audio></details></section>
+<section class="rooms-section"><div class="shell"><div class="section-heading"><div><p class="eyebrow">Colecciones · 2026</p><h2>Las salas</h2></div><p>Historias que permanecen.</p></div>
+<div class="room-grid">{salas.map(({data}) => <a class="room-card" href={base + 'museo/' + data.slug + '/'}><div class="card-top"><span class="room-num">{String(data.numero).padStart(2,'0')}</span><span class:list={['status', data.estado === 'activa' && 'active']}>{data.estado === 'activa' ? 'Abierta' : 'En preparación'}</span></div><div><span class="card-accent"></span><h3>{data.titulo}</h3><p class="calendar">{data.calendario}</p><p>{data.resumen}</p></div><span class="card-link">Visitar sala <span>↗</span></span></a>)}</div>
+<p class="notice">Las producciones se incorporarán después de verificar las autorizaciones institucionales.</p></div></section>
+</Base>

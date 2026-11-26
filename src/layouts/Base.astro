@@ -1,0 +1,25 @@
+---
+import '../styles/global.css';
+const { title = 'Tich School Crea', description = 'Museo digital de voces, lecturas y experiencias de Tich School.' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const url = (path = '') => base + path.replace(/^\//, '');
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#071a41" />
+  <title>{title} · Tich School Crea</title>
+</head>
+<body>
+  <div class="color-stripe" aria-hidden="true"></div>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href={url()}><img src={url('recursos/emblema.png')} alt="" /><span>Tich School <em>Crea</em></span></a>
+    <nav aria-label="Navegación principal"><a href={url()}>Inicio</a><a href={url('museo/')}>Las salas</a></nav>
+  </div></header>
+  <main id="contenido"><slot /></main>
+  <footer><div class="shell footer-inner"><div><strong>Tich School <em>Crea</em></strong><p>«De lectores a creadores. Una historia que merece ser contada».</p></div><div><p>Tich School · Villavicencio, Meta · Colombia</p><p>Museo público · Producciones sujetas a autorización institucional.</p></div></div></footer>
+</body>
+</html>
