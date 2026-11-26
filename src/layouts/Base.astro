@@ -1,25 +1,70 @@
 ---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/manrope';
 import '../styles/global.css';
-const { title = 'Tich School Crea', description = 'Museo digital de voces, lecturas y experiencias de Tich School.' } = Astro.props;
+const {
+  title = 'Museo digital',
+  description = 'Museo digital de voces, lecturas y experiencias de Tich School. De lectores a creadores: una historia que merece ser contada.',
+  seccion = '',
+  acento = undefined,
+} = Astro.props;
 const base = import.meta.env.BASE_URL;
 const url = (path = '') => base + path.replace(/^\//, '');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imagen = new URL(url('recursos/portada.webp'), Astro.site).href;
+const tituloCompleto = `${title} · Tich School Crea`;
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-type="place">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{tituloCompleto}</title>
   <meta name="description" content={description} />
-  <meta name="theme-color" content="#071a41" />
-  <title>{title} · Tich School Crea</title>
+  <meta name="page-type" content="place" />
+  <meta name="site-kind" content="other" />
+  <meta name="page-kind" content="place" />
+  <meta name="theme-color" content="#061636" />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/png" href={url('recursos/emblema.png')} />
+  <link rel="apple-touch-icon" href={url('recursos/emblema.png')} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:site_name" content="Tich School Crea" />
+  <meta property="og:title" content={tituloCompleto} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={imagen} />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
-<body>
-  <div class="color-stripe" aria-hidden="true"></div>
-  <header class="site-header"><div class="shell header-inner">
-    <a class="brand" href={url()}><img src={url('recursos/emblema.png')} width="225" height="225" alt="" /><span>Tich School <em>Crea</em></span></a>
-    <nav aria-label="Navegación principal"><a href={url()}>Inicio</a><a href={url('museo/')}>Las salas</a></nav>
-  </div></header>
+<body data-acento={acento}>
+  <header class="nav site-header franja-colores">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="wrap header-inner">
+      <a class="marca" href={url()}><img src={url('recursos/emblema.png')} width="225" height="225" alt="" /><span>Tich School <em>Crea</em></span></a>
+      <nav class="nav-principal" aria-label="Navegación principal">
+        <a href={url()} aria-current={seccion === 'inicio' ? 'page' : undefined}>Inicio</a>
+        <a href={url('museo/')} aria-current={seccion === 'salas' ? 'page' : undefined}>Las salas</a>
+      </nav>
+    </div>
+  </header>
   <main id="contenido"><slot /></main>
-  <footer><div class="shell footer-inner"><div><strong>Tich School <em>Crea</em></strong><p>«De lectores a creadores. Una historia que merece ser contada».</p></div><div><p>Tich School · Villavicencio, Meta · Colombia</p><p>Museo público · Producciones sujetas a autorización institucional.</p></div></div></footer>
+  <footer class="pie">
+    <div class="wrap pie-grid">
+      <div class="pie-a">
+        <p class="pie-marca">Tich School <em>Crea</em></p>
+        <p>«De lectores a creadores. Una historia que merece ser contada».</p>
+      </div>
+      <div class="pie-b">
+        <p>Tich School · Villavicencio, Meta · Colombia</p>
+        <p>Museo público. Producciones sujetas a autorización institucional.</p>
+      </div>
+      <nav class="pie-c" aria-label="Enlaces del pie">
+        <a href={url('museo/')}>Las salas</a>
+        <a href={url('creditos/')}>Créditos y licencias</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>

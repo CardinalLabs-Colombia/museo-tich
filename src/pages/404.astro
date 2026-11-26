@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Icono from '../components/Icono.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Página no encontrada" description="Esta página del museo digital de Tich School no existe o cambió de lugar.">
+  <section class="banda-tinta" aria-labelledby="titulo-404">
+    <div class="wrap">
+      <h1 id="titulo-404">Esta sala <em>no existe.</em></h1>
+      <p class="datos"><span>Error 404</span><span>La dirección cambió o tiene un error</span></p>
+      <a class="boton boton-oro" href={base + 'museo/'}>Ir a la recepción <Icono nombre="flecha-derecha" /></a>
+    </div>
+  </section>
+</Base>

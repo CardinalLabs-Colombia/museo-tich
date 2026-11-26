@@ -1,0 +1,23 @@
+---
+// Iconos propios del museo: trazo 1,75 px, extremos redondeados, 24 × 24.
+const { nombre, clase = '' } = Astro.props;
+const trazos = {
+  'flecha-derecha': '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  'flecha-izquierda': '<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>',
+  'flecha-abajo': '<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>',
+  'flecha-arriba': '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+  'flecha-diagonal': '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
+  reproducir: '<path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8Z"/>',
+  pausa: '<path d="M8 5v14"/><path d="M16 5v14"/>',
+  volumen: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/>',
+  silencio: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/>',
+  cerrar: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
+  cubo: '<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="M4 7.4l8 4.6 8-4.6"/><path d="M12 12v9.2"/>',
+  reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  reiniciar: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/>',
+  pantalla: '<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>',
+  auriculares: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>',
+};
+const contenido = trazos[nombre] ?? '';
+---
+<svg class:list={['icono', clase]} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={contenido} />

@@ -10,9 +10,11 @@
     "prebuild": "node scripts/archivo.mjs"
   },
   "dependencies": {
-    "astro": "7.4.13",
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@google/model-viewer": "4.4.0",
     "aframe": "1.8.0",
-    "@google/model-viewer": "4.4.0"
+    "astro": "7.4.13"
   },
   "engines": {
     "node": ">=22.23.4"

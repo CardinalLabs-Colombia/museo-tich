@@ -1,53 +1,106 @@
 # Tich School Crea · Museo digital
 
-Museo estático construido con Astro. Las salas están en `src/content/salas/` y la Sala 01 ofrece un recorrido en A-Frame con alternativa HTML. La obra y el código se alojan en el propio repositorio.
+Museo digital estático de Tich School (Villavicencio, Meta). Está construido con Astro y no tiene
+backend ni depende de créditos de terceros. El repositorio es a la vez el museo y su archivo: cada
+sala es un Markdown, cada pieza autorizada queda con sus metadatos y su huella SHA-256, y el build
+produce una carpeta `dist/` que cualquier servidor estático puede publicar tal cual.
 
-La dirección visual, las versiones de las skills y los resultados de verificación se describen en [DISENO-Y-VERIFICACION.md](DISENO-Y-VERIFICACION.md). Las capturas de las ocho páginas están en `capturas-verificacion/final/`.
+- **Portada** (`/`): bienvenida audiovisual con narración en español (voz del navegador),
+  subtítulos sincronizados y música original generada en el navegador. "Entrar en silencio" va
+  directo a la recepción.
+- **Recepción** (`/museo/`): anfitriones digitales (J.L. Santoz con su saludo grabado, Sofía con la
+  voz del navegador) y el directorio de las seis salas.
+- **Sala 01** (`/museo/de-lectores-a-creadores-2026/`): sala 3D navegable en A-Frame, con los paneles
+  del Plan Lector, seis marcos con cartela reservados para producciones y una ficha por pieza.
+- **Salas 02–06**: páginas "Exposición en preparación" con la misma plantilla.
+- **Créditos y licencias** (`/creditos/`) y página de error 404.
+
+Las decisiones de diseño están en [DESIGN.md](DESIGN.md), y la verificación con capturas en
+[DISENO-Y-VERIFICACION.md](DISENO-Y-VERIFICACION.md).
 
 ## Probar en el equipo
 
-Instala Node.js 24.19.0 y npm 11.17.0 y ejecuta:
+Requiere Node.js 24.19.0 y npm 11.17.0.
 
 ```sh
 npm ci
-npm run dev
+npm run dev       # servidor de desarrollo
+npm run build     # genera dist/
+npm run preview   # sirve dist/ en http://127.0.0.1:4321
 ```
 
-Abre la dirección local que muestra Astro. Para generar y revisar el sitio final:
+Usa siempre un servidor: abrir los HTML con `file://` no reproduce las rutas del sitio ni carga la
+sala 3D.
 
-```sh
-npm run build
-npm run preview
-```
+**Modo kiosco.** Para una pantalla del colegio o un proyector, abre la Sala 01 con `?kiosco` al
+final de la dirección (`/museo/de-lectores-a-creadores-2026/?kiosco`): se muestra solo la sala 3D a
+pantalla completa. Los enlaces "Explorar el recorrido 3D" usan `#recorrido` y entran a la sala
+directamente.
 
-El resultado está en `dist/`. Utiliza un servidor HTTP estático para probarlo: abrir los HTML directamente con `file://` no reproduce las rutas del sitio.
+## Publicar gratis
 
-## Publicar en GitHub Pages
+### GitHub Pages (recomendado)
 
-1. Crea un repositorio público en GitHub y sube este proyecto en la rama `main` junto con `package-lock.json`.
-2. En Settings → Pages selecciona **GitHub Actions** como origen.
-3. En Settings → Secrets and variables → Actions → Variables, configura `SITE_URL` con el origen público, por ejemplo `https://usuario.github.io`. Para un repositorio de proyecto, configura `BASE_PATH` como `/nombre-repositorio/`. Para `usuario.github.io` o un dominio propio en raíz, configura `BASE_PATH` como `/`.
-4. Sube un cambio a `main` o ejecuta el flujo «Publicar museo» desde Actions. Abre la URL que devuelve Pages y verifica directamente una sala.
+El flujo `.github/workflows/deploy.yml` construye y publica en cada cambio de `main`.
 
-Por defecto, el flujo usa el origen `https://<propietario>.github.io` y la base `/<nombre-del-repositorio>/`. Las variables permiten usar raíz o un dominio propio. Las rutas del dominio antiguo Lovable solo se pueden redirigir desde ese servicio.
+1. Crea un repositorio en GitHub (público, para usar Pages en el plan gratuito) y sube este proyecto
+   a la rama `main`, incluido `package-lock.json`.
+2. En **Settings → Pages**, en *Source*, elige **GitHub Actions**.
+3. Sube un cambio a `main` o ejecuta el flujo **Publicar museo** desde la pestaña *Actions*.
+4. El museo queda en `https://<usuario>.github.io/<repositorio>/`.
 
-Para construir bajo un prefijo desde PowerShell:
+El flujo calcula solo la URL y la subruta. Para un dominio propio o un repositorio
+`<usuario>.github.io`, define en **Settings → Secrets and variables → Actions → Variables**:
+`SITE_URL` (por ejemplo `https://museo.ejemplo.edu.co`) y `BASE_PATH` como `/`.
+
+### Netlify o Cloudflare Pages (respaldo)
+
+Conecta el repositorio y configura:
+
+| Campo | Valor |
+|---|---|
+| Comando de instalación | `npm ci` |
+| Comando de build | `npm run build` |
+| Carpeta de salida | `dist` |
+| Variables | `BASE_PATH=/` y `SITE_URL=<la URL pública>` |
+
+### Cualquier servidor estático
+
+Copia el contenido de `dist/` a la carpeta pública. Si el museo va en una subcarpeta, compila con esa
+subruta. En PowerShell:
 
 ```powershell
-$env:SITE_URL = "https://usuario.github.io"
-$env:BASE_PATH = "/nombre-repositorio/"
-npm run build
+$env:SITE_URL = "https://usuario.github.io"; $env:BASE_PATH = "/nombre-repositorio/"; npm run build
 ```
 
-En Cloudflare Pages o Netlify configura instalación con `npm ci`, build con `npm run build`, directorio de salida `dist`, `BASE_PATH=/` y `SITE_URL` igual al origen público. El mismo build funciona en cualquier servidor que sirva el artefacto bajo la base con la que fue compilado.
+Las direcciones del museo anterior en Lovable (`/museo/...`) se conservan con los mismos nombres.
+Solo cambia el dominio, y la redirección desde Lovable solo puede hacerse en ese servicio.
 
-## Contenido y archivo
+## Llenar las salas
 
-Cada sala es un Markdown con frontmatter en `src/content/salas/`. Cambia su descripción allí y ejecuta el build. Las salas 02–06 están en preparación. No hay producciones reales ni archivos de estudiantes en el proyecto.
+### Cambiar textos de una sala
 
-La bienvenida audiovisual conserva una presentación textual. La música y la narración original están pendientes de archivos aprobados. El saludo de J.L. Santoz está en `public/recursos/`.
+Cada sala es un archivo en `src/content/salas/` con este encabezado:
 
-Para añadir una pieza GLB autorizada a la colección o cápsula, primero revisa su contenido y metadatos y copia el archivo GLB autocontenido y su imagen previa en `public/obras/`. Agrega una entrada a `src/data/piezas.json`:
+```yaml
+numero: 3
+slug: voces-y-relatos          # no lo cambies: es la dirección pública
+titulo: "Voces y relatos"
+calendario: "Ambos calendarios"
+resumen: "Podcasts, entrevistas y narraciones."
+estado: preparacion            # activa | preparacion
+acento: verde                  # amarillo | rojo | verde | cielo | dorado
+```
+
+El texto bajo el encabezado es la descripción de la sala.
+
+### Añadir una pieza 3D (.glb) a la colección o a la cápsula
+
+1. Confirma la autorización institucional, los derechos y que no haya datos personales de menores
+   en el archivo ni en sus metadatos.
+2. Copia el `.glb` autocontenido (sin Draco/KTX2 ni referencias externas) y su imagen previa en
+   `public/obras/`.
+3. Agrega la ficha en `src/data/piezas.json`:
 
 ```json
 {
@@ -59,17 +112,30 @@ Para añadir una pieza GLB autorizada a la colección o cápsula, primero revisa
   "licencia": "https://ejemplo.org/licencia",
   "archivo": "obras/ejemplo.glb",
   "imagen": "obras/ejemplo.webp",
-  "alternativa": "Descripción del modelo",
+  "alternativa": "Descripción del modelo para lectores de pantalla",
   "autorizada": true
 }
 ```
 
-Los datos del ejemplo deben sustituirse por información comprobada. El visor admite GLB sin compresión Draco/KTX2 ni referencias externas. Verifica el resultado y registra SHA-256 para el archivo. Los archivos en `public/` se copian al sitio incluso si están ausentes del catálogo; no guardes allí material no autorizado. No guardes datos personales de menores ni documentos de autorización en el repositorio público.
+El build genera `catalogo.json` y `manifiesto-sha256.json` y **falla** si hay archivos en
+`public/obras/` sin una ficha autorizada. Así, nada se publica por accidente. Los datos de ejemplo
+deben sustituirse por información comprobada. No guardes documentos de autorización en el
+repositorio público.
 
-El build genera `catalogo.json` y `manifiesto-sha256.json` en la raíz del sitio, a partir de las piezas autorizadas. La compilación falla si hay archivos en `public/obras/` sin una ficha autorizada que los referencie.
+### Llevar producciones a los marcos de la Sala 01
+
+Los seis marcos de la sala 3D (`public/scripts/recorrido.js`, función `texturaReservado`) muestran
+hoy "Producción por incorporar". Para exhibir una producción autorizada, sustituye la textura del
+marco por la imagen de la obra y actualiza su cartela y su ficha en el mismo archivo.
 
 ## Licencias y procedencia
 
-Astro 7.4.13, MIT, commit `49d7ab655036ed06ed66121eb43b13b31b580315`; A-Frame 1.8.0, MIT, `77f0513107e00e4738628a2ca8e8f19a38474857`; model-viewer 4.4.0, Apache-2.0, `adc877c66f97e1498d8b19a8850976aee3d0197f`. Se han clonado los repositorios oficiales y revisado sus archivos LICENSE. Sus dependencias pueden incluir licencias permisivas adicionales. Sharp/libvips y Lightning CSS son herramientas de compilación y no se publican como tales en `dist/`.
+- Astro 7.4.13 (MIT), A-Frame 1.8.0 (MIT, copia local en `public/vendor/`) y model-viewer 4.4.0
+  (Apache-2.0). Los textos de licencia se publican en `/licencias/`.
+- Fraunces y Manrope, alojadas en el propio sitio (SIL Open Font License 1.1).
+- Emblema y afiche: recursos institucionales de Tich School, sin licencia abierta.
+- Saludo de J.L. Santoz: voz sintética Piper `es_MX-ald-medium` (datos Unlicense y CC0).
+- La música de bienvenida es una composición generativa original que se produce en el navegador.
+  La narración y la voz de Sofía usan la síntesis de voz del dispositivo del visitante.
 
-El emblema y la portada proceden del museo institucional. El saludo sintético J.L. Santoz procede de la exportación del proyecto anterior, con voz Piper es_MX-ald-medium. El proyecto anterior identifica como fuentes el dataset Ald Mexican Spanish (Unlicense) y rdh (CC0). Los medios institucionales conservan sus propios derechos. Revisa el contenido antes de publicarlo.
+La lista completa está en la página `/creditos/` del sitio.

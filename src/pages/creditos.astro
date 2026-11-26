@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Créditos y licencias" description="Procedencia de los recursos, voces, música y software del museo digital de Tich School.">
+  <section class="cabecera-sala" aria-labelledby="titulo-creditos">
+    <div class="wrap">
+      <h1 id="titulo-creditos">Créditos y licencias</h1>
+      <p class="datos"><span>Tich School Crea</span><span>Museo digital · 2026</span></p>
+    </div>
+  </section>
+  <div class="wrap texto-largo">
+    <div class="prosa">
+      <h2>Recursos institucionales</h2>
+      <p>El emblema y el afiche de la portada pertenecen a Tich School y se usan con fines institucionales. No tienen una licencia abierta: conservan los derechos del colegio.</p>
+      <p>Las producciones de los estudiantes se publican solo con autorización institucional. Este sitio no contiene datos personales de menores.</p>
+
+      <h2>Voces y música</h2>
+      <ul>
+        <li><strong>Saludo de J.L. Santoz:</strong> voz sintética de un personaje digital, generada con Piper (voz es_MX-ald-medium). Datos de origen: Ald Mexican Spanish speech dataset (Unlicense) y rdh (CC0). No es una grabación ni un clon de la voz de un docente.</li>
+        <li><strong>Narración de bienvenida y voz de Sofía:</strong> la produce la voz en español del propio navegador del visitante; el timbre depende del dispositivo.</li>
+        <li><strong>Música de bienvenida «Piano suave»:</strong> composición generativa original del museo, creada en el navegador con Web Audio. No contiene grabaciones ni música comercial.</li>
+      </ul>
+
+      <h2>Tipografías</h2>
+      <ul>
+        <li>Fraunces, de The Fraunces Project Authors, bajo SIL Open Font License 1.1.</li>
+        <li>Manrope, de The Manrope Project Authors, bajo SIL Open Font License 1.1.</li>
+      </ul>
+      <p>Ambas se alojan en este mismo sitio, sin servicios externos.</p>
+
+      <h2>Software</h2>
+      <ul>
+        <li>Astro 7.4.13, licencia MIT: <a href={base + 'licencias/astro.txt'}>texto de la licencia</a>.</li>
+        <li>A-Frame 1.8.0, licencia MIT: <a href={base + 'licencias/aframe.txt'}>texto de la licencia</a>.</li>
+        <li>model-viewer 4.4.0 de Google, licencia Apache-2.0: <a href={base + 'licencias/model-viewer.txt'}>texto de la licencia</a>.</li>
+      </ul>
+
+      <h2>Archivo y preservación</h2>
+      <p>El museo es un sitio estático y su repositorio Git es también su archivo. El catálogo de piezas autorizadas está en <a href={base + 'catalogo.json'}>catalogo.json</a> y las huellas SHA-256 de cada archivo, en <a href={base + 'manifiesto-sha256.json'}>manifiesto-sha256.json</a>.</p>
+    </div>
+  </div>
+</Base>

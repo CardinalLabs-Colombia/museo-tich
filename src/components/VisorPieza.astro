@@ -1,14 +1,28 @@
 ---
+// Pieza 3D (.glb) de la colección o de la cápsula del tiempo, con sus metadatos schema.org.
 const { pieza } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const source = base + pieza.archivo.replace(/^\//, '');
 const poster = base + pieza.imagen.replace(/^\//, '');
-const metadata = JSON.stringify({'@context':'https://schema.org','@type':'3DModel',name:pieza.titulo,description:pieza.descripcion,creator:{'@type':'Organization',name:pieza.autoria},dateCreated:pieza.fecha,license:pieza.licencia,contentUrl:new URL(source,Astro.site).href}).replace(/</g,'\\u003c');
+const metadata = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': '3DModel',
+  name: pieza.titulo,
+  description: pieza.descripcion,
+  creator: { '@type': 'Organization', name: pieza.autoria },
+  dateCreated: pieza.fecha,
+  license: pieza.licencia,
+  encodingFormat: 'model/gltf-binary',
+  contentUrl: new URL(source, Astro.site).href,
+  image: new URL(poster, Astro.site).href,
+}).replace(/</g, '\u003c');
 ---
-<article class="piece">
+<article class="pieza">
   <script type="application/ld+json" set:html={metadata} />
-  <h3>{pieza.titulo}</h3><p>{pieza.descripcion}</p>
-  <model-viewer src={source} poster={poster} alt={pieza.alternativa} camera-controls loading="lazy" style="width:100%;height:400px;background:#eee9de"></model-viewer>
-  <p><a href={source} download>Descargar modelo GLB</a></p>
+  <h3>{pieza.titulo}</h3>
+  <p class="datos"><span>{pieza.autoria}</span><span>{pieza.fecha}</span></p>
+  <model-viewer src={source} poster={poster} alt={pieza.alternativa} camera-controls touch-action="pan-y" loading="lazy"></model-viewer>
+  <p>{pieza.descripcion}</p>
+  <a class="enlace" href={source} download>Descargar el modelo (GLB)</a>
 </article>
 <script>import '@google/model-viewer';</script>
