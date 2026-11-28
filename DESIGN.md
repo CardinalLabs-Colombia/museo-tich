@@ -83,5 +83,22 @@ carácter Unicode hace de icono.
    autorizadas.
 3. El título principal no nombra "categoría y comprador" como una web comercial: conserva el lema
    institucional «Una historia que merece ser contada».
-4. La Sala 01 usa WebGL (A-Frame) porque el brief pide un entorno 3D navegable; se carga solo al
+4. Las seis salas usan WebGL (A-Frame) para sus recorridos 3D. Se carga solo al
    pulsar "Entrar".
+
+## Ambientes de visita
+
+El estado «En preparación» corresponde a las obras. Los seis espacios se pueden recorrer y ofrecen fichas de lectura en HTML. Las referencias de FlipHTML5 orientan el montaje, las luminarias y el uso de cartelas. Las escenas se construyen con geometría, luz y texturas propias.
+
+| Sala | Ambiente | Rasgo espacial |
+| --- | --- | --- |
+| 01 · De lectores a creadores | Galería del Plan Lector | Madera y marcos en una galería con ventanas a un jardín. |
+| 02 · Revista escolar | Hemeroteca | Pabellón de vidrio con cubierta inclinada y mesas de consulta en terracota. |
+| 03 · Voces y relatos | Estudio de escucha | Claro arbolado, pérgola abierta y estaciones de escucha. |
+| 04 · Tich en noticias | Redacción escolar | Pabellón acristalado frente a una plaza. |
+| 05 · Colección destacada | Galería curatorial | Terraza de piedra con pedestales y montañas al atardecer. |
+| 06 · Cápsula del tiempo | Archivo de memoria | Archivo acristalado, estanque y cielo estrellado. |
+
+Los paisajes son interpretaciones virtuales construidas con geometría y texturas del museo. Los materiales (madera, baldosa, deck, terrazo, piedra, parquet, yeso y pasto) se generan en el navegador con una semilla fija. Las sombras de contacto, la luz de cielo y la neblina de distancia dan volumen sin cargar modelos ni imágenes externas. La luz y el horizonte varían por sala. Los recorridos abiertos se delimitan visualmente con bordes bajos, y el movimiento sigue restringido a superficies transitables.
+
+Los retratos, nombres, enlaces y reseñas de las fichas de estudiantes se mantienen fuera del sitio y del repositorio. Los ambientes incluyen marcadores institucionales hasta que lleguen piezas listas para publicación.

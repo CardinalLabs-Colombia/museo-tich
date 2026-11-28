@@ -388,3 +388,15 @@ p:last-child { margin-bottom: 0; }
 .modo-kiosco .recorrido-estado, .modo-kiosco .recorrido-ayuda, .modo-kiosco .controles { display: none !important; }
 .modo-kiosco .recorrido-marco { position: fixed; inset: 0; z-index: 30; border: 0; display: flex; flex-direction: column; }
 .modo-kiosco .escena { flex: 1; aspect-ratio: auto; max-height: none; }
+
+/* Entrada y fichas de los ambientes */
+.ambiente-intro { display: flex; align-items: start; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-block-end: 20px; }
+.ambiente-intro .titulo-recorrido { margin-block-end: 8px; }
+.ambiente-intro p { margin: 0; max-width: 64ch; color: var(--text-2); }
+.ambiente-intro .datos { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.ambiente-intro .icono { width: 20px; height: 20px; }
+.recorrido + .en-preparacion { margin-block-start: 40px; }
+.fichas-ambiente { padding-block-start: 54px; }
+.fichas-ambiente .plan-grid { margin-block-start: 24px; }
+.fichas-ambiente .plan-grid h3 { margin-block-start: 0; }
+.modo-kiosco .ambiente-intro, .modo-kiosco .en-preparacion { display: none; }

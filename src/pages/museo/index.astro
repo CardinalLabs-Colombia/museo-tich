@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icono from '../../components/Icono.astro';
+import { ambientes } from '../../data/ambientes.mjs';
 const salas = (await getCollection('salas')).sort((a, b) => a.data.numero - b.data.numero);
 const abiertas = salas.filter((s) => s.data.estado === 'activa');
 const resto = salas.filter((s) => s.data.estado !== 'activa');
@@ -54,7 +55,7 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
     <div class="wrap">
       <div class="encabezado">
         <h2 id="titulo-salas">Las salas</h2>
-        <p class="datos"><span>Seis salas</span><span>Historias que permanecen</span></p>
+        <p class="datos"><span>Seis ambientes 3D</span></p>
       </div>
       {sala01 && (
         <div class="split destacado" data-acento={sala01.data.acento}>
@@ -71,17 +72,17 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
           </a>
         </div>
       )}
-      <ul class="directorio" aria-label="Salas en preparación">
+      <ul class="directorio" aria-label="Salas con ambientes visitables y obras en preparación">
         {resto.map(({ data }) => (
           <li data-acento={data.acento}>
             <a class="fila-sala" href={base + 'museo/' + data.slug + '/'}>
               <span class="fila-num" aria-hidden="true">{num(data.numero)}</span>
               <div>
                 <h3><span class="visualmente-oculto">Sala {num(data.numero)}: </span>{data.titulo}</h3>
-                <p>{data.resumen}</p>
+                <p>{ambientes[data.numero].nombre} · {data.resumen}</p>
               </div>
               <span class="fila-cal">{data.calendario}</span>
-              <span class="estado"><Icono nombre="reloj" />En preparación</span>
+              <span class="estado"><Icono nombre="cubo" />Visita 3D</span>
               <span class="fila-flecha"><Icono nombre="flecha-derecha" /></span>
             </a>
           </li>

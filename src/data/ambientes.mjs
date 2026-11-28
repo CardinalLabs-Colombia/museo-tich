@@ -1,0 +1,71 @@
+const ficha = (titulo, texto) => ({ titulo, texto });
+
+export const ambientes = {
+  1: {
+    nombre: 'Galería del Plan Lector',
+    resumen: 'Una galería de madera y papel con ventanales hacia un jardín. Los marcos conectan lectura, creación y memoria.',
+    alt: 'Galería del Plan Lector con muro azul, marcos y un jardín visible por los ventanales.',
+    marcos: ['Relatos y testimonios', 'Reflexiones de lectura', 'Creaciones audiovisuales', 'Narraciones sonoras', 'Experiencias interactivas', 'Creaciones visuales'],
+  },
+  2: {
+    nombre: 'Hemeroteca escolar',
+    resumen: 'Un pabellón de vidrio entre jardines, con portadas y mesas de consulta para la revista del Calendario A.',
+    alt: 'Hemeroteca en un pabellón de vidrio con techo inclinado y mesas color terracota.',
+    ancho: 13, fondo: 11, alto: 3.6, inicio: 4.25,
+    muro: '#f3e6d6', fondoMuro: '#753e38', piso: '#bca487', mueble: '#895244', luz: '#ffedd3',
+    fichas: [
+      ficha('Portadas', 'Este espacio está previsto para presentar las portadas de la revista escolar del Calendario A.'),
+      ficha('Ediciones', 'La mesa de consulta reunirá las ediciones autorizadas de la revista para leerlas como un conjunto.'),
+      ficha('Páginas destacadas', 'Las páginas destacadas permitirán recorrer secciones y producciones asociadas a cada edición.'),
+    ],
+  },
+  3: {
+    nombre: 'Estudio de escucha',
+    resumen: 'Un claro entre árboles con una pérgola de madera y estaciones de escucha para pódcasts, entrevistas y narraciones.',
+    alt: 'Estaciones de escucha bajo una pérgola abierta, rodeada de árboles.',
+    ancho: 10, fondo: 12, alto: 3.45, inicio: 4.7,
+    muro: '#c9c9b6', fondoMuro: '#244d45', piso: '#a3947a', mueble: '#305e51', luz: '#fff1dd',
+    fichas: [
+      ficha('Pódcasts', 'Estación reservada para episodios autorizados y sus transcripciones.'),
+      ficha('Entrevistas', 'Este espacio reunirá conversaciones y entrevistas de la comunidad educativa, con su contexto.'),
+      ficha('Narraciones', 'Aquí se podrán escuchar relatos autorizados y consultar su versión en texto.'),
+    ],
+  },
+  4: {
+    nombre: 'Redacción escolar',
+    resumen: 'Una redacción acristalada que mira hacia una plaza, con tablero de titulares y mesas de edición.',
+    alt: 'Redacción azul con mesas de edición, ventanales y una plaza entre edificios al fondo.',
+    ancho: 14, fondo: 12, alto: 3.8, inicio: 4.55,
+    muro: '#dee5e5', fondoMuro: '#244769', piso: '#a7b0b1', mueble: '#45708d', luz: '#f0f7ff',
+    fichas: [
+      ficha('Titulares', 'El tablero mostrará noticias escolares autorizadas y la fecha de cada publicación.'),
+      ficha('Reportajes', 'Espacio para crónicas y reportajes que expliquen qué pasó, cuándo y en qué contexto.'),
+      ficha('Contenidos digitales', 'Esta estación dará acceso a los formatos digitales autorizados de la redacción escolar.'),
+    ],
+  },
+  5: {
+    nombre: 'Galería curatorial',
+    resumen: 'Una terraza al atardecer con pedestales y vistas a las montañas. Aquí dialogarán obras de ambos calendarios.',
+    alt: 'Terraza abierta de piedra clara, con pedestales y un paisaje de montañas al atardecer.',
+    ancho: 12, fondo: 11, alto: 4.3, inicio: 4.25,
+    muro: '#f3ecdc', fondoMuro: '#0a1f4d', piso: '#c9bba4', mueble: '#b18c52', luz: '#fff0d6',
+    fichas: [
+      ficha('Calendario A', 'Pedestal reservado para una selección de producciones autorizadas del Calendario A.'),
+      ficha('Calendario B', 'Pedestal reservado para una selección de producciones autorizadas del Calendario B.'),
+      ficha('Mirada curatorial', 'La cartela explicará cómo se eligieron las piezas y qué diálogo se propone entre ellas.'),
+    ],
+  },
+  6: {
+    nombre: 'Archivo de memoria',
+    resumen: 'Un archivo de vidrio bajo un cielo nocturno. Sus estanterías y mesa de consulta guardarán la memoria de 2026.',
+    alt: 'Archivo azul de vidrio con anaqueles de madera, un cielo estrellado y un estanque exterior.',
+    ancho: 11, fondo: 13, alto: 3.8, inicio: 5.15,
+    muro: '#d9cdb8', fondoMuro: '#19334d', piso: '#9e8469', mueble: '#67503d', luz: '#ffe8bf',
+    fichas: [
+      ficha('Calendarios A y B', 'Los anaqueles organizan la memoria de 2026 por calendario. Las piezas ingresarán al archivo cuando estén autorizadas.'),
+      ficha('Fichas del archivo', 'Cada pieza conservará su título público, fecha, autoría institucional y condiciones de uso.'),
+      ficha('Consulta de la cápsula', 'La cápsula reunirá los archivos aprobados y sus metadatos para que se puedan consultar a largo plazo.'),
+    ],
+  },
+};
+

@@ -139,3 +139,11 @@ marco por la imagen de la obra y actualiza su cartela y su ficha en el mismo arc
   La narración y la voz de Sofía usan la síntesis de voz del dispositivo del visitante.
 
 La lista completa está en la página `/creditos/` del sitio.
+
+### Ambientes 3D
+
+Las seis salas tienen un recorrido local en A-Frame. Los ambientes, su texto introductorio y sus fichas de consulta se editan en `src/data/ambientes.mjs`. La geometría y los controles se mantienen en `public/scripts/recorrido.js`. Las vistas de entrada son capturas de los recorridos reales. A-Frame se carga al iniciar la visita. Las fichas HTML se pueden leer sin WebGL.
+
+Los paisajes se dibujan localmente con geometría sencilla y texturas generadas en el navegador. La pérgola de escucha y la terraza son espacios al aire libre. Los bordes de las plataformas delimitan el área transitable. La galería del Plan Lector, la hemeroteca, la redacción y el archivo tienen vistas al exterior por sus ventanales.
+
+El catálogo aportado contiene 38 fichas de la Sala 01. Sus formatos orientan los marcos de esa galería. Los datos, retratos, enlaces y reseñas del documento fuente se mantienen fuera del repositorio. Para incorporar producciones, primero prepara una copia apta para publicación con autoría institucional y verifica sus derechos, metadatos, archivos y permisos. El estado de preparación de las demás salas corresponde al contenido de sus exposiciones.

@@ -114,3 +114,29 @@ exacta" con cabecera fija y pie de pantalla completa, que el museo no adopta.
 - Lectores de pantalla reales: los nombres accesibles y el orden de los títulos sí se revisaron.
 - La voz de la bienvenida depende del dispositivo del visitante. Si no hay voz en español, la
   bienvenida sigue con subtítulos y música y lo explica en pantalla.
+
+## Revisión de los seis ambientes 3D (28 de noviembre de 2026)
+
+Un segundo agente amplió el recorrido 3D a las seis salas, cada una con su propio ambiente
+(`src/data/ambientes.mjs`). Esta pasada revisó ese trabajo y mejoró la apariencia sin tocar la
+navegación, los límites de movimiento ni las fichas:
+
+- **Materiales propios generados en el navegador**, con una semilla fija y sin descargar archivos:
+  madera en tablas para la Sala 01, baldosa para la hemeroteca, deck para el estudio de escucha,
+  terrazo para la redacción, losas de piedra para la terraza y parquet para el archivo. Los muebles
+  tienen veta de madera, los muros de la Sala 01 acabado de yeso y el terreno exterior textura de
+  pasto. Cada textura se genera una vez y se reutiliza.
+- **Sombras de contacto** bajo mesas, bancas, pedestales, anaqueles y árboles.
+- **Luz de cielo** (hemisférica) con un sol más bajo en las salas 02 a 06, para que los volúmenes se
+  lean mejor. Neblina de distancia del color del horizonte y filtrado anisotrópico en los pisos.
+- **Techos claros** en la Sala 01 y en la redacción, que antes se veían grises.
+- Nuevas vistas de entrada de las seis salas, a partir de las escenas reales.
+- Las capturas del segundo agente pasaron de PNG a JPEG (de 13 MB a 5 MB).
+
+Verificación en el navegador integrado (Chromium, escritorio). En las seis salas: la sala carga
+(entre 0,2 y 0,6 s con caché), la cámara del visitante está activa, «Avanzar» mueve 1,4 m, tocar
+el piso lleva al punto indicado y las estaciones abren su ficha, sin errores en la consola. Cada
+escena usa de 10 a 19 texturas y de 46 a 206 llamadas de dibujo. A 320 px ninguna página se
+desborda y todos los controles miden 44 px o más.
+
+Sin verificar: rendimiento en teléfonos de gama media y en Safari de iOS.
