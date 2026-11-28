@@ -7,9 +7,8 @@
   if (!entrar) return;
   const ambiente = JSON.parse(entrar.closest('[data-ambiente]').dataset.ambiente);
   const planLector = ambiente.numero === 1;
-  // Obras autorizadas por marco (solo Sala 01): [{ ancla, obras: [{ titulo, curso, nombre }] }].
-  const obrasMarcos = ambiente.obrasMarcos ?? [];
-  const obrasDe = (n) => obrasMarcos[n - 1]?.obras ?? [];
+  // Obras autorizadas de la Sala 01, ya validadas en el build: un cuadro con retrato por obra.
+  const obrasSala = ambiente.obras ?? [];
   const obstaculos = [];
   const marco = document.querySelector('#recorrido-marco');
   const poster = document.querySelector('#recorrido-poster');
@@ -77,23 +76,27 @@
     g.fillStyle = COLOR.papel; g.font = `italic 400 150px ${SERIF}`; g.fillText('De lectores a creadores', 1024, 268);
     return c.toDataURL('image/png');
   }
-  function texturaConObras(n) {
-    const obras = obrasDe(n);
-    const [c, g] = lienzo(640, 800, '#f7f3ea');
-    g.fillStyle = '#e9bb40'; g.fillRect(0, 0, 640, 12);
+  // Cartela bajo cada retrato: nombre (o título) en dos líneas como máximo y curso.
+  function texturaCartelaObra(o) {
+    const [c, g] = lienzo(540, 180, '#fbf9f4');
     g.textAlign = 'center';
-    g.fillStyle = COLOR.oroTinta; g.font = `700 28px ${SANS}`; g.fillText(`ESPACIO ${String(n).padStart(2, '0')}`, 320, 92);
-    g.fillStyle = COLOR.tinta; g.font = `italic 400 50px ${SERIF}`;
-    const y = parrafo(g, ambiente.marcos[n - 1], 320, 168, 540, 58);
-    g.font = `400 150px ${SERIF}`; g.fillText(String(obras.length), 320, y + 150);
-    g.fillStyle = COLOR.texto2; g.font = `400 30px ${SANS}`; g.fillText(obras.length === 1 ? 'obra de estudiantes' : 'obras de estudiantes', 320, y + 200);
-    g.textAlign = 'left'; g.font = `400 24px ${SANS}`; g.fillStyle = COLOR.texto;
-    obras.slice(0, 3).forEach((o, i) => g.fillText('· ' + o.titulo, 70, y + 270 + i * 36, 500));
-    g.textAlign = 'center'; g.fillStyle = COLOR.oroTinta; g.font = `700 24px ${SANS}`; g.fillText('Toca para ver la lista', 320, 760);
+    g.fillStyle = COLOR.tinta;
+    g.font = o.nombre ? `400 38px ${SERIF}` : `italic 400 36px ${SERIF}`;
+    const lineas = [];
+    let linea = '';
+    for (const p of (o.nombre || o.titulo).split(' ')) {
+      const prueba = linea ? linea + ' ' + p : p;
+      if (g.measureText(prueba).width > 490 && linea) { lineas.push(linea); linea = p; } else linea = prueba;
+    }
+    lineas.push(linea);
+    if (lineas.length > 2) lineas.splice(1, lineas.length, lineas.slice(1).join(' '));
+    const inicio = lineas.length === 1 ? 70 : 52;
+    lineas.forEach((l, i) => g.fillText(l, 270, inicio + i * 44, 500));
+    g.fillStyle = COLOR.oroTinta; g.font = `700 22px ${SANS}`;
+    g.fillText((o.curso ? `CURSO ${o.curso} · ` : '') + o.categoria.toUpperCase(), 270, inicio + lineas.length * 44 + 18, 500);
     return c.toDataURL('image/png');
   }
   function texturaReservado(n) {
-    if (obrasDe(n).length) return texturaConObras(n);
     const [c, g] = lienzo(640, 800, '#efe8da');
     g.strokeStyle = '#cbbd9f'; g.lineWidth = 3; g.setLineDash([14, 12]); g.strokeRect(46, 46, 548, 708);
     g.setLineDash([]);
@@ -109,8 +112,7 @@
     g.fillStyle = COLOR.texto2; g.font = `400 28px ${SANS}`;
     g.fillText(ambiente.marcos[n - 1], 40, 156, 432);
     g.fillText('Calendario B', 40, 198);
-    const cantidad = obrasDe(n).length;
-    g.fillStyle = COLOR.oroTinta; g.font = `700 26px ${SANS}`; g.fillText(cantidad ? `${cantidad} ${cantidad === 1 ? 'OBRA' : 'OBRAS'}` : 'POR INCORPORAR', 40, 268);
+    g.fillStyle = COLOR.oroTinta; g.font = `700 26px ${SANS}`; g.fillText('POR INCORPORAR', 40, 268);
     return c.toDataURL('image/png');
   }
 
@@ -346,7 +348,53 @@
       panel.dataset.indice = i;
     });
 
-    // Seis marcos reservados con su cartela, tres por muro lateral
+    if (obrasSala.length) construirMurosRetratos();
+    else construirMarcosReservados();
+
+    // Banca central
+    sombra(0, 0, 0.6, 2.4, 0.55);
+    el('a-box', { position: '0 0.44 0.6', width: 2.4, height: 0.08, depth: 0.55, material: madera('#7a573a', '3 1') });
+    for (const x of [-1.05, 1.05]) el('a-box', { position: `${x} 0.2 0.6`, width: 0.08, height: 0.4, depth: 0.5, color: '#2f241c' });
+
+    // Entrada (muro trasero)
+    el('a-box', { position: '0 1.3 6.92', width: 2.2, height: 2.6, depth: 0.06, color: '#d8ccb3' });
+
+    obstaculos.push({ x: 0, z: 0.6, ancho: 1.55, fondo: 0.63 });
+  }
+
+  // Un cuadro por obra en dos muros corridos, a dos alturas. El muro llega a 3 m y deja ver el
+  // cielo por la parte alta de los ventanales. Tocar el retrato o su cartela abre la ficha.
+  function construirMurosRetratos() {
+    for (const lado of [-1, 1]) {
+      el('a-box', { position: `${lado * 5.86} 1.5 0`, width: 0.12, height: 3.0, depth: 11.9, material: { src: texturaYeso(), color: '#f1e9d8', repeat: '4 1' } });
+      el('a-box', { position: `${lado * 5.795} 0.06 0`, width: 0.02, height: 0.12, depth: 11.9, color: '#3d3026' });
+    }
+    const porMuro = Math.ceil(obrasSala.length / 2);
+    const columnas = Math.max(1, Math.ceil(porMuro / 2));
+    const paso = Math.min(1.0, 10.9 / columnas);
+    const escala = Math.min(1, (paso - 0.12) / 0.7);
+    const mitad = (columnas - 1) * paso / 2;
+    const tamano = movil ? '320' : '480';
+    obrasSala.forEach((o, i) => {
+      const lado = i < porMuro ? -1 : 1;
+      const k = lado === -1 ? i : i - porMuro;
+      const columna = Math.floor(k / 2);
+      // Muro izquierdo: desde la entrada hacia el muro azul; derecho: de vuelta hacia la entrada.
+      const z = lado === -1 ? mitad - columna * paso : -mitad + columna * paso;
+      const y = k % 2 === 0 ? 2.33 : 1.15;
+      const g = el('a-entity', { position: `${lado * 5.79} ${y} ${z}`, rotation: `0 ${lado === -1 ? 90 : -90} 0`, scale: `${escala} ${escala} 1` });
+      el('a-box', { position: '0 0 0.025', width: 0.7, height: 1.06, depth: 0.05, material: madera('#4a3526', '1 1') }, g);
+      el('a-plane', { position: '0 0 0.052', width: 0.62, height: 0.98, material: { shader: 'flat', color: '#fbf9f4' } }, g);
+      const foto = el('a-plane', { class: 'interactivo', position: '0 0.09 0.056', width: 0.54, height: 0.72,
+        material: o.retrato ? { shader: 'flat', src: base + o.retrato + '-' + tamano + '.webp' } : { shader: 'flat', color: '#eee7d8' } }, g);
+      if (!o.retrato) el('a-plane', { position: '0 0.09 0.058', width: 0.26, height: 0.26, material: { shader: 'flat', src: base + 'recursos/emblema.png', transparent: true, opacity: 0.55 } }, g);
+      const cartela = el('a-plane', { class: 'interactivo', position: '0 -0.38 0.056', width: 0.54, height: 0.18, material: { shader: 'flat', src: texturaCartelaObra(o) } }, g);
+      for (const parte of [foto, cartela]) { parte.dataset.tipo = 'obra'; parte.dataset.indice = i; }
+    });
+  }
+
+  // Sin obras cargadas: seis marcos reservados con su cartela, tres por muro lateral.
+  function construirMarcosReservados() {
     let n = 0;
     for (const lado of [-1, 1]) {
       for (const z of [-3.9, -0.5, 2.9]) {
@@ -362,16 +410,6 @@
         el('a-plane', { position: '1.12 1.32 0.03', width: 0.48, height: 0.3, material: { shader: 'flat', src: texturaCartela(n) } }, g);
       }
     }
-
-    // Banca central
-    sombra(0, 0, 0.6, 2.4, 0.55);
-    el('a-box', { position: '0 0.44 0.6', width: 2.4, height: 0.08, depth: 0.55, material: madera('#7a573a', '3 1') });
-    for (const x of [-1.05, 1.05]) el('a-box', { position: `${x} 0.2 0.6`, width: 0.08, height: 0.4, depth: 0.5, color: '#2f241c' });
-
-    // Entrada (muro trasero)
-    el('a-box', { position: '0 1.3 6.92', width: 2.2, height: 2.6, depth: 0.06, color: '#d8ccb3' });
-
-    obstaculos.push({ x: 0, z: 0.6, ancho: 1.55, fondo: 0.63 });
   }
 
   function activarInteraccion() {
@@ -806,9 +844,12 @@
     }
     if (!ficha) return;
     ficha.querySelector('.ficha-extra')?.remove();
+    ficha.querySelector('.ficha-retrato')?.remove();
+    ficha.classList.remove('ficha-obra');
     const titulo = ficha.querySelector('#ficha-titulo');
     const datos = ficha.querySelector('#ficha-datos');
     const texto = ficha.querySelector('#ficha-texto');
+    const span = (contenido) => { const s = document.createElement('span'); s.textContent = contenido; return s; };
     if (objetivo.dataset.tipo === 'estacion') {
       const estacion = ambiente.fichas[Number(objetivo.dataset.indice)];
       titulo.textContent = estacion.titulo;
@@ -819,51 +860,43 @@
       titulo.textContent = PILARES[i].titulo;
       datos.innerHTML = `<span>Paso ${i + 1} de 3</span><span>Plan Lector 2026</span>`;
       texto.textContent = PILARES[i].texto;
+    } else if (objetivo.dataset.tipo === 'obra') {
+      // Ficha de la obra: retrato, autor, título, curso, categoría, reseña y enlace.
+      const o = obrasSala[Number(objetivo.dataset.indice)];
+      ficha.classList.add('ficha-obra');
+      if (o.retrato) {
+        const foto = document.createElement('img');
+        foto.className = 'ficha-retrato';
+        foto.src = base + o.retrato + '-480.webp';
+        foto.width = 360; foto.height = 480;
+        foto.alt = o.nombre ? 'Retrato de ' + o.nombre : 'Retrato del autor de la obra';
+        ficha.querySelector('.ficha-cuerpo').prepend(foto);
+      }
+      titulo.textContent = o.nombre || o.titulo;
+      datos.replaceChildren(...[o.curso && 'Curso ' + o.curso, o.categoria].filter(Boolean).map(span));
+      texto.textContent = o.nombre ? o.titulo : '';
+      const extra = document.createElement('div');
+      extra.className = 'ficha-extra';
+      if (o.resena) { const p = document.createElement('p'); p.textContent = o.resena; extra.append(p); }
+      if (o.enlace) {
+        const ir = document.createElement('a');
+        ir.className = 'boton boton-oro';
+        ir.href = o.enlace;
+        ir.target = '_blank';
+        ir.rel = 'noopener noreferrer';
+        ir.textContent = 'Ver la obra en ' + o.plataforma;
+        ir.append(span(' (se abre en otra pestaña)'));
+        ir.lastChild.className = 'visualmente-oculto';
+        extra.append(ir);
+      } else {
+        const p = document.createElement('p'); p.textContent = 'Enlace por confirmar.'; extra.append(p);
+      }
+      ficha.querySelector('.ficha-cuerpo').append(extra);
     } else {
       const n = Number(objetivo.dataset.indice);
-      const obras = obrasDe(n);
       titulo.textContent = ambiente.marcos[n - 1];
-      datos.innerHTML = obras.length
-        ? `<span>${obras.length} ${obras.length === 1 ? 'obra' : 'obras'}</span><span>Plan Lector 2026</span>`
-        : '<span>Plan Lector 2026</span><span>Calendario B</span>';
-      if (!obras.length) {
-        texto.textContent = 'Este marco está reservado para una producción de los estudiantes. Se exhibirá cuando cuente con la autorización institucional y la revisión de derechos y datos personales.';
-      } else {
-        texto.textContent = 'Obras de estudiantes en esta categoría:';
-        const extra = document.createElement('div');
-        extra.className = 'ficha-extra';
-        const lista = document.createElement('ul');
-        for (const o of obras) {
-          const li = document.createElement('li');
-          const t = document.createElement('strong');
-          t.textContent = o.titulo;
-          li.append(t, document.createTextNode(` · Curso ${o.curso}${o.nombre ? ' · ' + o.nombre : ''}`));
-          lista.append(li);
-        }
-        extra.append(lista);
-        const ancla = obrasMarcos[n - 1]?.ancla;
-        if (ancla && !kiosco && document.getElementById('obras-' + ancla)) {
-          const ir = document.createElement('a');
-          ir.className = 'enlace';
-          ir.href = '#obras-' + ancla;
-          ir.textContent = 'Ver estas obras con su enlace';
-          ir.addEventListener('click', (e) => {
-            e.preventDefault();
-            ficha.close();
-            salir();
-            // Después de cerrar la sala: el foco va al grupo de obras y la página salta hasta él.
-            requestAnimationFrame(() => {
-              const grupo = document.getElementById('obras-' + ancla);
-              grupo.setAttribute('tabindex', '-1');
-              grupo.focus({ preventScroll: true });
-              grupo.scrollIntoView({ block: 'start' });
-              history.replaceState(null, '', '#obras-' + ancla);
-            });
-          });
-          extra.append(ir);
-        }
-        ficha.querySelector('.ficha-cuerpo').append(extra);
-      }
+      datos.replaceChildren(span('Plan Lector 2026'), span('Calendario B'));
+      texto.textContent = 'Este marco está reservado para una producción de los estudiantes. Se exhibirá cuando cuente con la autorización institucional y la revisión de derechos y datos personales.';
     }
     teclas.clear();
     if (!ficha.open) ficha.showModal();

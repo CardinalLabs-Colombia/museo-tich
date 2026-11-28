@@ -1,73 +1,180 @@
-"""Convierte la planilla de autorizaciones de la Sala 01 en src/data/obras-sala01.json.
+"""Convierte la planilla de autorizaciones de la Sala 01 en src/data/obras-sala01.json y, si se
+indica el catálogo, extrae los retratos autorizados a public/retratos/.
 
 Uso (desde la carpeta del museo):
-    python herramientas/planilla_a_obras.py "ruta/Planilla-autorizaciones-Sala01.xlsx"
+    python herramientas/planilla_a_obras.py "ruta/Planilla-autorizaciones-Sala01.xlsx" --catalogo "ruta/Catalogo.docx"
 
-La planilla tiene datos de menores y NO se guarda en este repositorio. El script copia solo lo
-publicable de las filas con «Sí» en «autorización para PUBLICAR»: título, curso, categoría,
-reseña y enlace. Agrega el nombre únicamente si la fila tiene «Sí» en «autorización para
-MOSTRAR EL NOMBRE». Nunca copia retratos, notas ni la columna del catálogo. Requiere openpyxl.
+La planilla y el catálogo tienen datos de menores y NO se guardan en este repositorio. El script
+copia solo las filas con «Sí» en «autorización para PUBLICAR»: número, título, curso, categoría,
+reseña y enlace. Agrega el nombre únicamente con «Sí» en «MOSTRAR EL NOMBRE» y el retrato
+únicamente con «Sí» en «PUBLICAR EL RETRATO». Los retratos se recortan a 3:4, se guardan en WebP
+sin metadatos y con un nombre de archivo sin datos personales (obra-05-320.webp). Los retratos
+que ya no estén autorizados se borran de public/retratos/. Requiere openpyxl y Pillow.
 """
+import argparse
 import json
+import re
 import sys
+import zipfile
+from io import BytesIO
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 from openpyxl import load_workbook
 
+RAIZ = Path(__file__).resolve().parent.parent
+DESTINO = RAIZ / 'src' / 'data' / 'obras-sala01.json'
+RETRATOS = RAIZ / 'public' / 'retratos'
+TAMANOS = {'320': (240, 320), '480': (360, 480)}
+
 COLUMNAS = {  # encabezado (inicio del texto) -> clave
+    'N°': 'numero',
     'Título de la obra': 'titulo',
+    'Estudiante': 'estudiante',
     'Curso': 'curso',
     'Categoría en la sala': 'categoria',
     'Reseña': 'resena',
     'Enlace de la obra': 'enlace',
-    '¿Hay autorización para PUBLICAR': 'publicar',
+    '¿Hay autorización para PUBLICAR la obra': 'publicar',
     '¿Hay autorización para MOSTRAR EL NOMBRE': 'mostrar_nombre',
     'Nombre como debe aparecer': 'nombre',
 }
+OPCIONALES = {'¿Hay autorización para PUBLICAR EL RETRATO': 'publicar_retrato'}
+SIN_DATO = {'', 'no consta', 'none', '-'}
 
 
 def si(valor):
     return str(valor or '').strip().lower() in ('sí', 'si')
 
 
-def main(ruta):
-    hoja = load_workbook(ruta, data_only=True)['Obras']
+def texto(valor):
+    limpio = re.sub(r'\s+', ' ', str(valor or '')).strip()
+    return '' if limpio.lower() in SIN_DATO else limpio
+
+
+def retratos_del_catalogo(ruta):
+    """Devuelve {número de ficha: (línea de autor, bytes de la imagen)} en el orden del catálogo."""
+    W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+    A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
+    R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
+    with zipfile.ZipFile(ruta) as docx:
+        rels = ET.fromstring(docx.read('word/_rels/document.xml.rels'))
+        destino = {r.get('Id'): r.get('Target') for r in rels}
+        cuerpo = ET.fromstring(docx.read('word/document.xml')).find(W + 'body')
+        fichas, actual, en_autor = [], None, False
+        for p in cuerpo.iter(W + 'p'):
+            linea = ''.join(t.text or '' for t in p.iter(W + 't')).strip()
+            if linea.startswith('1. TÍTULO DE LA OBRA'):
+                actual = {'autor': '', 'imagen': None}
+                fichas.append(actual)
+                en_autor = False
+                continue
+            if actual is None:
+                continue
+            if linea.startswith('2. AUTOR Y CURSO'):
+                en_autor = True
+                continue
+            if re.match(r'^[345]\. ', linea):
+                en_autor = False
+            if en_autor and linea and not actual['autor']:
+                actual['autor'] = linea
+            for blip in p.iter(A + 'blip'):
+                rid = blip.get(R + 'embed')
+                if rid and actual['imagen'] is None:
+                    actual['imagen'] = docx.read('word/' + destino[rid])
+    return {i: (f['autor'], f['imagen']) for i, f in enumerate(fichas, 1) if f['imagen']}
+
+
+def guardar_retrato(datos, numero):
+    from PIL import Image, ImageOps
+    imagen = ImageOps.exif_transpose(Image.open(BytesIO(datos))).convert('RGB')
+    ancho, alto = imagen.size
+    # Recorte 3:4 que conserva el rostro: centrado a lo ancho y cargado hacia arriba.
+    if ancho / alto > 3 / 4:
+        nuevo = round(alto * 3 / 4)
+        imagen = imagen.crop(((ancho - nuevo) // 2, 0, (ancho - nuevo) // 2 + nuevo, alto))
+    else:
+        nuevo = round(ancho * 4 / 3)
+        arriba = round((alto - nuevo) * 0.25)
+        imagen = imagen.crop((0, arriba, ancho, arriba + nuevo))
+    base = f'obra-{numero:02d}'
+    for sufijo, tamano in TAMANOS.items():
+        imagen.resize(tamano, Image.LANCZOS).save(RETRATOS / f'{base}-{sufijo}.webp', 'WEBP', quality=82, method=6)
+    return 'retratos/' + base
+
+
+def main():
+    argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    argumentos.add_argument('planilla')
+    argumentos.add_argument('--catalogo', help='catálogo .docx del que se extraen los retratos autorizados')
+    opciones = argumentos.parse_args()
+
+    hoja = load_workbook(opciones.planilla, data_only=True)['Obras']
     encabezados = [str(c.value or '') for c in hoja[1]]
     indice = {}
-    for clave_texto, clave in COLUMNAS.items():
+    for clave_texto, clave in {**COLUMNAS, **OPCIONALES}.items():
         posicion = next((i for i, e in enumerate(encabezados) if e.startswith(clave_texto)), None)
-        if posicion is None:
+        if posicion is None and clave_texto in COLUMNAS:
             sys.exit(f'No encuentro la columna «{clave_texto}» en la pestaña Obras')
-        indice[clave] = posicion
-    obras, omitidas = [], 0
+        if posicion is not None:
+            indice[clave] = posicion
+
+    catalogo = retratos_del_catalogo(opciones.catalogo) if opciones.catalogo else {}
+    RETRATOS.mkdir(parents=True, exist_ok=True)
+    obras, omitidas, conservados = [], 0, set()
     for fila in hoja.iter_rows(min_row=2, values_only=True):
-        valor = lambda clave: str(fila[indice[clave]] or '').strip()
-        if not valor('titulo'):
+        valor = lambda clave: str(fila[indice[clave]] or '').strip() if clave in indice else ''
+        if not valor('titulo') or not valor('numero').isdigit():
             continue
+        numero = int(valor('numero'))
         if not si(valor('publicar')):
             omitidas += 1
             continue
         obra = {
-            'titulo': valor('titulo'),
-            'curso': valor('curso'),
+            'numero': numero,
+            'titulo': texto(valor('titulo')) or 'Sin título',
             'categoria': valor('categoria'),
-            'enlace': valor('enlace'),
             'autorizada': True,
         }
-        if valor('resena'):
-            obra['resena'] = valor('resena')
-        if si(valor('mostrar_nombre')) and valor('nombre'):
+        for clave in ('curso', 'resena'):
+            if texto(valor(clave)):
+                obra[clave] = texto(valor(clave))
+        if valor('enlace').startswith('https://'):
+            obra['enlace'] = valor('enlace')
+        if si(valor('mostrar_nombre')) and texto(valor('nombre')):
             obra['nombreAutorizado'] = True
-            obra['nombre'] = valor('nombre')
+            obra['nombre'] = texto(valor('nombre'))
+        if si(valor('publicar_retrato')):
+            ruta = None
+            if numero in catalogo:
+                autor, datos = catalogo[numero]
+                # Comprobación cruzada: la ficha del catálogo debe ser del mismo estudiante.
+                primer_nombre = texto(valor("estudiante")).split(' ')[0].lower()
+                if primer_nombre and primer_nombre not in autor.lower():
+                    sys.exit(f'La ficha {numero} del catálogo no coincide con la planilla; no se extrajo el retrato.')
+                ruta = guardar_retrato(datos, numero)
+            elif (RETRATOS / f'obra-{numero:02d}-480.webp').exists():
+                ruta = f'retratos/obra-{numero:02d}'
+            if ruta:
+                obra['retratoAutorizado'] = True
+                obra['retrato'] = ruta
+                conservados.add(Path(ruta).name)
         obras.append(obra)
-    destino = Path(__file__).resolve().parent.parent / 'src' / 'data' / 'obras-sala01.json'
-    destino.write_text(json.dumps(obras, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+    # Se borran los retratos que ya no tienen autorización.
+    for archivo in RETRATOS.glob('*.webp'):
+        if archivo.name.rsplit('-', 1)[0] not in conservados:
+            archivo.unlink()
+
+    DESTINO.write_text(json.dumps(obras, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     con_nombre = sum(1 for o in obras if 'nombre' in o)
-    print(f'{len(obras)} obras publicables ({con_nombre} con nombre); {omitidas} sin autorización omitidas.')
-    print('Ejecuta «npm run build»: el build valida categorías, enlaces, reseñas y nombres.')
+    con_retrato = sum(1 for o in obras if 'retrato' in o)
+    sin_enlace = [o['numero'] for o in obras if 'enlace' not in o]
+    print(f'{len(obras)} obras publicables: {con_nombre} con nombre y {con_retrato} con retrato; {omitidas} sin autorización omitidas.')
+    if sin_enlace:
+        print('Sin enlace (se muestran sin botón): fichas', ', '.join(map(str, sin_enlace)))
+    print('Ejecuta «npm run build»: el build valida categorías, enlaces, reseñas, nombres y retratos.')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    main(sys.argv[1])
+    main()

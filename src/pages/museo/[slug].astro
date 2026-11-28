@@ -25,10 +25,12 @@ const vista = base + 'recursos/sala' + num(d.numero) + '-vista';
 // Obras de estudiantes (solo Sala 01): ya filtradas y validadas en el build (scripts/archivo.mjs).
 const obrasEstudiantes = d.numero === 1 ? obrasSala01 : [];
 const grupos = CATEGORIAS.map((c) => ({ ...c, obras: obrasEstudiantes.filter((o) => o.categoria === c.nombre) })).filter((g) => g.obras.length);
-// Lo que necesita la sala 3D para rotular cada marco: títulos, curso y nombre si está autorizado.
-const obrasMarcos = d.numero === 1
-  ? CATEGORIAS.map((c) => ({ ancla: c.ancla, obras: obrasEstudiantes.filter((o) => o.categoria === c.nombre).map((o) => ({ titulo: o.titulo, curso: o.curso, nombre: o.nombre ?? '' })) }))
-  : undefined;
+// La sala 3D cuelga un cuadro por obra, en el mismo orden que la galería.
+const obras3d = grupos.flatMap((g) => g.obras.map((o) => ({
+  numero: o.numero, titulo: o.titulo, nombre: o.nombre ?? '', curso: o.curso ?? '', categoria: o.categoria,
+  resena: o.resena ?? '', enlace: o.enlace ?? '', plataforma: o.enlace ? plataforma(o.enlace) : '', retrato: o.retrato ?? '',
+})));
+const retratoSrc = (o, tamano) => base + o.retrato + '-' + tamano + '.webp';
 const url = new URL(base + 'museo/' + d.slug + '/', Astro.site).href;
 const jsonld = JSON.stringify({
   '@context': 'https://schema.org',
@@ -43,7 +45,7 @@ const jsonld = JSON.stringify({
   hasPart: { '@type': 'WebPageElement', name: ambiente.nombre, description: ambiente.resumen, url: url + '#recorrido' },
   creativeWorkStatus: d.estado === 'activa' ? 'Published' : 'Incomplete',
   // Las obras se describen con autoría institucional: los nombres de estudiantes no van en los metadatos.
-  ...(obrasEstudiantes.length ? { mainEntity: { '@type': 'ItemList', numberOfItems: obrasEstudiantes.length, itemListElement: obrasEstudiantes.map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'CreativeWork', name: o.titulo, description: o.resena, url: o.enlace, genre: o.categoria, educationalLevel: 'Curso ' + o.curso, dateCreated: '2026', creator: { '@type': 'EducationalOrganization', name: 'Tich School' } } })) } } : {}),
+  ...(obrasEstudiantes.length ? { mainEntity: { '@type': 'ItemList', numberOfItems: obrasEstudiantes.length, itemListElement: obrasEstudiantes.map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'CreativeWork', name: o.titulo, description: o.resena, url: o.enlace, genre: o.categoria, ...(o.curso ? { educationalLevel: 'Curso ' + o.curso } : {}), dateCreated: '2026', creator: { '@type': 'EducationalOrganization', name: 'Tich School' } } })) } } : {}),
 }).replace(/</g, '\\u003c');
 const PILARES = [
   { titulo: 'Leer para comprender', texto: 'La lectura abre un diálogo entre las historias y la vida. Comprender, preguntar e interpretar permite que cada estudiante construya una mirada propia sobre lo que lee.', acento: 'amarillo' },
@@ -69,7 +71,7 @@ const PILARES = [
 
   <div class="wrap sala-cuerpo">
     <section id="recorrido" class="recorrido" aria-labelledby="titulo-recorrido"
-        data-ambiente={JSON.stringify({ ...ambiente, numero: d.numero, calendario: d.calendario, obrasMarcos })}>
+        data-ambiente={JSON.stringify({ ...ambiente, numero: d.numero, calendario: d.calendario, obras: obras3d })}>
         <div class="ambiente-intro">
           <div><h2 id="titulo-recorrido" class="titulo-recorrido">{ambiente.nombre}</h2><p>{ambiente.resumen}</p></div>
           <span class="datos"><Icono nombre="cubo" /> Recorrido 3D</span>
@@ -141,11 +143,21 @@ const PILARES = [
             <h3 id={'titulo-' + g.ancla}>{g.nombre}<span class="obras-cuenta">{g.obras.length}</span></h3>
             <ul class="obras-lista">
               {g.obras.map((o) => (
-                <li class="obra">
-                  <h4>{o.titulo}</h4>
-                  <p class="datos"><span>Curso {o.curso}</span>{o.nombre && <span>{o.nombre}</span>}</p>
-                  {o.resena && <p class="obra-resena">{o.resena}</p>}
-                  <a class="enlace" href={o.enlace} target="_blank" rel="noopener noreferrer">Ver la obra en {plataforma(o.enlace)}<Icono nombre="flecha-diagonal" /><span class="visualmente-oculto"> (se abre en otra pestaña)</span></a>
+                <li class="obra" id={'obra-' + o.numero}>
+                  {o.retrato
+                    ? <img class="obra-retrato" src={retratoSrc(o, '480')} srcset={`${retratoSrc(o, '320')} 240w, ${retratoSrc(o, '480')} 360w`}
+                        sizes="(max-width: 720px) 96px, (max-width: 1023px) 30vw, 270px" width="360" height="480" loading="lazy" decoding="async"
+                        alt={o.nombre ? 'Retrato de ' + o.nombre : 'Retrato del autor de la obra'} />
+                    : <span class="obra-retrato obra-emblema" aria-hidden="true"><img src={base + 'recursos/emblema.png'} alt="" width="72" height="72" loading="lazy" /></span>}
+                  <div class="obra-texto">
+                    <h4>{o.nombre || o.titulo}</h4>
+                    {o.nombre && <p class="obra-titulo">{o.titulo}</p>}
+                    {o.curso && <p class="datos"><span>Curso {o.curso}</span></p>}
+                    {o.resena && <p class="obra-resena">{o.resena}</p>}
+                    {o.enlace
+                      ? <a class="enlace" href={o.enlace} target="_blank" rel="noopener noreferrer">Ver la obra en {plataforma(o.enlace)}<Icono nombre="flecha-diagonal" /><span class="visualmente-oculto"> (se abre en otra pestaña)</span></a>
+                      : <p class="obra-pendiente">Enlace por confirmar</p>}
+                  </div>
                 </li>
               ))}
             </ul>

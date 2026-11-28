@@ -92,7 +92,7 @@ El estado «En preparación» corresponde a las obras. Los seis espacios se pued
 
 | Sala | Ambiente | Rasgo espacial |
 | --- | --- | --- |
-| 01 · De lectores a creadores | Galería del Plan Lector | Madera y marcos en una galería con ventanas a un jardín. |
+| 01 · De lectores a creadores | Galería del Plan Lector | Madera y retratos enmarcados en una galería con ventanas a un jardín. |
 | 02 · Revista escolar | Hemeroteca | Pabellón de vidrio con cubierta inclinada y mesas de consulta en terracota. |
 | 03 · Voces y relatos | Estudio de escucha | Claro arbolado, pérgola abierta y estaciones de escucha. |
 | 04 · Tich en noticias | Redacción escolar | Pabellón acristalado frente a una plaza. |
@@ -101,4 +101,4 @@ El estado «En preparación» corresponde a las obras. Los seis espacios se pued
 
 Los paisajes son interpretaciones virtuales construidas con geometría y texturas del museo. Los materiales (madera, baldosa, deck, terrazo, piedra, parquet, yeso y pasto) se generan en el navegador con una semilla fija. Las sombras de contacto, la luz de cielo y la neblina de distancia dan volumen sin cargar modelos ni imágenes externas. La luz y el horizonte varían por sala. Los recorridos abiertos se delimitan visualmente con bordes bajos, y el movimiento sigue restringido a superficies transitables.
 
-Los retratos, nombres, enlaces y reseñas de las fichas de estudiantes se mantienen fuera del sitio y del repositorio. Los ambientes incluyen marcadores institucionales hasta que lleguen piezas listas para publicación.
+Las obras de estudiantes de la Sala 01 se publican con las autorizaciones firmadas por las familias: retrato, nombre, título, curso, reseña y enlace. Cada retrato cuelga en un marco de madera oscura con paspartú claro y una cartela con nombre, curso y categoría. Las salas 02 a 06 conservan marcadores institucionales hasta que lleguen sus piezas.

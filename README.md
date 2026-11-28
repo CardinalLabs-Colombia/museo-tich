@@ -11,7 +11,7 @@ produce una carpeta `dist/` que cualquier servidor estático puede publicar tal 
 - **Recepción** (`/museo/`): anfitriones digitales (J.L. Santoz con su saludo grabado, Sofía con la
   voz del navegador) y el directorio de las seis salas.
 - **Sala 01** (`/museo/de-lectores-a-creadores-2026/`): sala 3D navegable en A-Frame, con los paneles
-  del Plan Lector, seis marcos con cartela reservados para producciones y una ficha por pieza.
+  del Plan Lector y un retrato enmarcado por cada obra de estudiante, que abre su ficha con el enlace a la obra.
 - **Salas 02–06**: páginas "Exposición en preparación" con la misma plantilla.
 - **Créditos y licencias** (`/creditos/`) y página de error 404.
 
@@ -122,11 +122,11 @@ El build genera `catalogo.json` y `manifiesto-sha256.json` y **falla** si hay ar
 deben sustituirse por información comprobada. No guardes documentos de autorización en el
 repositorio público.
 
-### Llevar producciones a los marcos de la Sala 01
+### Obras de estudiantes en los muros de la Sala 01
 
-Cada uno de los seis marcos de la sala 3D corresponde a una categoría (`src/data/categorias.mjs`).
-Mientras no haya obras cargadas, muestran "Producción por incorporar". Se llenan solos con las obras
-de `src/data/obras-sala01.json`: ver [Obras de estudiantes en la Sala 01](#obras-de-estudiantes-en-la-sala-01).
+Los muros laterales de la sala 3D cuelgan un cuadro por cada obra de `src/data/obras-sala01.json`,
+con el retrato del estudiante y su cartela. Sin obras cargadas, la sala muestra seis marcos
+reservados. Ver [Obras de estudiantes en la Sala 01](#obras-de-estudiantes-en-la-sala-01).
 
 ## Licencias y procedencia
 
@@ -146,31 +146,36 @@ Las seis salas tienen un recorrido local en A-Frame. Los ambientes, su texto int
 
 Los paisajes se dibujan localmente con geometría sencilla y texturas generadas en el navegador. La pérgola de escucha y la terraza son espacios al aire libre. Los bordes de las plataformas delimitan el área transitable. La galería del Plan Lector, la hemeroteca, la redacción y el archivo tienen vistas al exterior por sus ventanales.
 
-El catálogo aportado contiene 38 fichas de la Sala 01. Sus formatos orientan los marcos de esa galería. El documento fuente y sus retratos se mantienen fuera del repositorio. Al repositorio solo llegan, desde la planilla de autorizaciones, los datos de las obras autorizadas (ver la sección siguiente). El estado de preparación de las demás salas corresponde al contenido de sus exposiciones.
+El catálogo aportado contiene 38 fichas de la Sala 01. El documento fuente y la planilla se mantienen fuera del repositorio. Al repositorio solo llegan, con el conversor, los datos y retratos de las obras autorizadas (ver la sección siguiente). El estado de preparación de las demás salas corresponde al contenido de sus exposiciones.
 
 ## Obras de estudiantes en la Sala 01
 
-Las obras se publican con la **opción B** acordada con el colegio: título, curso, categoría, reseña y
-enlace. El nombre del estudiante solo aparece cuando la autorización firmada de su familia lo incluye.
-Los retratos no se publican.
+El colegio cuenta con las autorizaciones firmadas por las familias (confirmado el 28 de noviembre de
+2026). Cada obra autorizada se publica con título, curso, categoría, reseña y enlace. El nombre y el
+retrato del estudiante aparecen solo cuando la planilla marca esa autorización.
 
-1. El colegio llena la planilla de autorizaciones (`Planilla-autorizaciones-Sala01.xlsx`). Contiene
-   datos de menores y **se guarda fuera de este repositorio**: `.gitignore` bloquea `.xlsx`, `.csv` y
-   `.docx`.
+1. El colegio diligencia la planilla de autorizaciones (`Planilla-autorizaciones-Sala01.xlsx`). La
+   planilla y el catálogo (`.docx`) contienen datos de menores y **se guardan fuera de este
+   repositorio**: `.gitignore` bloquea `.xlsx`, `.xls`, `.csv` y `.docx`.
 2. Desde la carpeta del museo:
 
    ```powershell
-   python herramientas/planilla_a_obras.py "C:\ruta\Planilla-autorizaciones-Sala01.xlsx"
+   python herramientas/planilla_a_obras.py "C:\ruta\Planilla-autorizaciones-Sala01.xlsx" --catalogo "C:\ruta\Catalogo.docx"
    npm run build
    ```
 
-   El script copia a `src/data/obras-sala01.json` solo las filas con «Sí» en publicar, y el nombre
-   solo con «Sí» en mostrar el nombre. Requiere Python con `openpyxl`.
-3. El build (`scripts/archivo.mjs`) se detiene si encuentra una obra sin autorización, un nombre sin
-   permiso, un campo no previsto (por ejemplo, un retrato), una categoría desconocida, un enlace sin
-   `https://` o una reseña de más de 300 caracteres.
+   El script copia a `src/data/obras-sala01.json` solo las filas con «Sí» en publicar. Agrega el
+   nombre solo con «Sí» en mostrar el nombre, y el retrato solo con «Sí» en publicar el retrato.
+   Los retratos salen del catálogo, recortados a 3:4, en WebP sin metadatos y con nombres de archivo
+   sin datos personales (`public/retratos/obra-05-320.webp` y `-480.webp`). Si una autorización se
+   retira, el script borra ese retrato. Requiere Python con `openpyxl` y `Pillow`.
+3. El build (`scripts/archivo.mjs`) se detiene ante una obra sin autorización, un nombre o un
+   retrato sin permiso, un archivo de `public/retratos/` que no pertenezca a una obra autorizada, un
+   campo no previsto, una categoría desconocida, un enlace sin `https://` o una reseña de más de 300
+   caracteres. Los retratos entran en `manifiesto-sha256.json`.
 
-Con obras cargadas, la Sala 01 muestra «Obras de la sala» agrupadas por categoría. Cada uno de los
-seis marcos de la sala 3D indica cuántas obras tiene su categoría, y al tocarlo abre la lista con un
-enlace a la galería. Los metadatos schema.org describen las obras con autoría institucional y sin
-nombres de estudiantes.
+La Sala 01 muestra «Obras de la sala» agrupadas por categoría, con el retrato, el nombre, el título,
+el curso, la reseña y el enlace. En la sala 3D, cada obra es un cuadro en los muros laterales: al
+tocar el retrato o su cartela se abre la ficha con el botón para ver la obra. Las obras sin enlace
+muestran «Enlace por confirmar», y las que no tienen retrato, el emblema del colegio. Los metadatos
+schema.org describen las obras con autoría institucional, sin nombres ni retratos.

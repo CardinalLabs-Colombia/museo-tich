@@ -1,1 +1,282 @@
-[]
+[
+  {
+    "archivo": "retratos/obra-01-320.webp",
+    "sha256": "fcb994ea7bbdc3143696d5ae829cfb25d3579b1e0e76c269e2dce0f359ac0d2e"
+  },
+  {
+    "archivo": "retratos/obra-01-480.webp",
+    "sha256": "8d449fae59623bef41149efb24ef5b01fa682468fd8f74cbc35acaa70c862592"
+  },
+  {
+    "archivo": "retratos/obra-05-320.webp",
+    "sha256": "e5def72e152904e2cd94a6360ab0b9f1a7c8425b385594b718872a137faf7753"
+  },
+  {
+    "archivo": "retratos/obra-05-480.webp",
+    "sha256": "e4fc152404cee860150d24b841e7ad6f94a5ab3177ebc1e3f28c67804f66110b"
+  },
+  {
+    "archivo": "retratos/obra-06-320.webp",
+    "sha256": "f9a4ea0e07103c57ec3c69e56fcf0bc44e7160b2cef6ba135a310eb34c58a2e1"
+  },
+  {
+    "archivo": "retratos/obra-06-480.webp",
+    "sha256": "f47131c66120b206ab7413bcaa8d8dbc89c7a7f5ce72a6077c5a1fa0b05f26ee"
+  },
+  {
+    "archivo": "retratos/obra-07-320.webp",
+    "sha256": "a53b65d75865a54a5b3e63ee104dfd48bdac8d9542b1031aceed63ea996972c2"
+  },
+  {
+    "archivo": "retratos/obra-07-480.webp",
+    "sha256": "7333f6c3fdf2595904e572b2b58f7919bc986abda6d7de2ce77dc9ef8f586bdd"
+  },
+  {
+    "archivo": "retratos/obra-08-320.webp",
+    "sha256": "cfa26fb2bc0def75064a1fe4fcc255ea47fe8607eaaea268bf97f100932f2593"
+  },
+  {
+    "archivo": "retratos/obra-08-480.webp",
+    "sha256": "86f4157932cee1391dce59bc622b03c507b371c09d40ba5c7a4d4adc72754357"
+  },
+  {
+    "archivo": "retratos/obra-09-320.webp",
+    "sha256": "236bcb85a11bf8d0e84e10c07fe354c6f011e22f393bb1aa7bf7b77651ad954f"
+  },
+  {
+    "archivo": "retratos/obra-09-480.webp",
+    "sha256": "7dab1ff599b0e92f4633fbaa3bedb0f0b8e627d0f6d5c52e3e9897d500b2df61"
+  },
+  {
+    "archivo": "retratos/obra-10-320.webp",
+    "sha256": "aba82f2b7f743b96e06181b42426614ac184f0f771e54e6a5e20e87f217f07f4"
+  },
+  {
+    "archivo": "retratos/obra-10-480.webp",
+    "sha256": "012fb152195b60dbe1d8845f6232749d919089215b2a7a04af63ba82de7b37d0"
+  },
+  {
+    "archivo": "retratos/obra-11-320.webp",
+    "sha256": "e7460c0e5b607355eb71e36b62e50d38ac986577d76bac1d7c730e7adecda746"
+  },
+  {
+    "archivo": "retratos/obra-11-480.webp",
+    "sha256": "18128990aaf76965863dc36e4ef4e4248a606678b6a371b52109e5c7e6eac8b0"
+  },
+  {
+    "archivo": "retratos/obra-12-320.webp",
+    "sha256": "a585c71e279d49ce13da8504d1b5bc371781e3e90ef7e6c5dff35aa48aeff0a7"
+  },
+  {
+    "archivo": "retratos/obra-12-480.webp",
+    "sha256": "bdf858344e2dc0010d28a08f536f17ff1a2c1dd61dd64454d22a8e81d7995577"
+  },
+  {
+    "archivo": "retratos/obra-13-320.webp",
+    "sha256": "55fe06dc1cc40beb2c525ee0f6c3038395cdc07e0949be654eddc39cc23fb6e6"
+  },
+  {
+    "archivo": "retratos/obra-13-480.webp",
+    "sha256": "add4ef5a432e3171f771846ca36f708df76ec8ecb0442400977a7b6b23cc39c4"
+  },
+  {
+    "archivo": "retratos/obra-14-320.webp",
+    "sha256": "81e1fcf50f99b3fb11c666ca5fa6cd53828cafd4b5ab8e8eed3283bfd897ddca"
+  },
+  {
+    "archivo": "retratos/obra-14-480.webp",
+    "sha256": "22f1cade8aba39a2e15100705dcf6eca1ec3eca8ae475a2b4121453b9ad1f25d"
+  },
+  {
+    "archivo": "retratos/obra-15-320.webp",
+    "sha256": "3bfd80fa586cd98fb00d5fd5f076dc342c4dcb507245a5f208e5624d74ec5a6b"
+  },
+  {
+    "archivo": "retratos/obra-15-480.webp",
+    "sha256": "e66ed4e6037672740221af0ed004092d7dd2cf63b140279de5d1f33b2b508351"
+  },
+  {
+    "archivo": "retratos/obra-16-320.webp",
+    "sha256": "4c856e6b0899d5f586d4ae7c46e3caf354a08346e44fa22003de080e43635ef7"
+  },
+  {
+    "archivo": "retratos/obra-16-480.webp",
+    "sha256": "a8fee0c88fe20ddfe3a3d687e70d01c4f35066d3fdce477904e53aeddbc01ab4"
+  },
+  {
+    "archivo": "retratos/obra-17-320.webp",
+    "sha256": "e0c4cec926a65267cc978bde39f7a86b447b832b1fadb6d4a61678b50dbd9eca"
+  },
+  {
+    "archivo": "retratos/obra-17-480.webp",
+    "sha256": "50f95d39234cd1a31fc27d9f03163d5dede069d029ce7207888ee4f9135a8e0f"
+  },
+  {
+    "archivo": "retratos/obra-18-320.webp",
+    "sha256": "def53b213cda907855faa75e71a52a22040d84c061e73603a1c5b13f207da7f5"
+  },
+  {
+    "archivo": "retratos/obra-18-480.webp",
+    "sha256": "a36b823b2d88fe6fb60548ded64b4f9f557e3ecb598f8428b76819480f7d70a3"
+  },
+  {
+    "archivo": "retratos/obra-19-320.webp",
+    "sha256": "6ca785a450536622f277f0b1edd701f85173e06d3c4b4c0f6a105ee186a1b3da"
+  },
+  {
+    "archivo": "retratos/obra-19-480.webp",
+    "sha256": "f8823db421f332bfc44674a8ce226caf4ed3ae1f9d764e2624e01ed66a2206da"
+  },
+  {
+    "archivo": "retratos/obra-20-320.webp",
+    "sha256": "dd16ec139a60617e4bd5945643358c4f245af5641122dca529333e25120d9ba1"
+  },
+  {
+    "archivo": "retratos/obra-20-480.webp",
+    "sha256": "53da4f052819972a136d2abea571b62444ca23c7cc166d8d3baf9ee8e983e122"
+  },
+  {
+    "archivo": "retratos/obra-21-320.webp",
+    "sha256": "3112cc94f4b89fdd2f0e05515e946d5c31f99cc11de37a703e71fb4b4cc77db9"
+  },
+  {
+    "archivo": "retratos/obra-21-480.webp",
+    "sha256": "4f28cc6f8e2e3942d05088d1e30cb2b7eca060b8e2181efdb00841de82392b23"
+  },
+  {
+    "archivo": "retratos/obra-22-320.webp",
+    "sha256": "81f562988a45916ec17fdd88693a55cb92386e380b86c2b05c12bb832521db1e"
+  },
+  {
+    "archivo": "retratos/obra-22-480.webp",
+    "sha256": "662363a6db25ba73cc7c6a68d04762aa3205831f69d4ffee48c399c77755aac2"
+  },
+  {
+    "archivo": "retratos/obra-23-320.webp",
+    "sha256": "5fcf0a7f7b8fa3df9fc88c06f02abae91abf398dc01dee9aac52b3a37f92a121"
+  },
+  {
+    "archivo": "retratos/obra-23-480.webp",
+    "sha256": "2012f2d2e2c8c4247414645af4506d43f71bdba5aa953dbc48c0ab56a4110fdc"
+  },
+  {
+    "archivo": "retratos/obra-24-320.webp",
+    "sha256": "029385360aac9b6076ad7ec835c76e4ff4fbfc5d74a33e08946d4c5158cba1a9"
+  },
+  {
+    "archivo": "retratos/obra-24-480.webp",
+    "sha256": "a050c18d085b47fbff17e2ada5b5b70bef336c6798e6b7db58e2e94d48280de4"
+  },
+  {
+    "archivo": "retratos/obra-25-320.webp",
+    "sha256": "3718d2713f609d2cd6125330995b37ff32b8570b040f65b8566a88e78bf6c788"
+  },
+  {
+    "archivo": "retratos/obra-25-480.webp",
+    "sha256": "c94ff54e06065575e081114cea790a91708c00b94ed831fb456ab5c1c53b0602"
+  },
+  {
+    "archivo": "retratos/obra-26-320.webp",
+    "sha256": "bb95d04e76ffd9bfe10d037e2b162b71a32e36965381a28b51906a61293fa369"
+  },
+  {
+    "archivo": "retratos/obra-26-480.webp",
+    "sha256": "0b392e0e85da67121e216851b7cfe97b4531682b5f206376384df0bb1ef186df"
+  },
+  {
+    "archivo": "retratos/obra-27-320.webp",
+    "sha256": "cc928541852a20b3f6e965a5349f2cf5478556342b1e3b8aafd3fefceb54a8b1"
+  },
+  {
+    "archivo": "retratos/obra-27-480.webp",
+    "sha256": "6dab2e7d06516edd9c13ad8133f15f556953cbea1af3a1c0dc304d53592d1527"
+  },
+  {
+    "archivo": "retratos/obra-28-320.webp",
+    "sha256": "b2499f6135ad5395b1018535cf2d2f2b5cf4264776bf1ecd47f5e80c8d744e1e"
+  },
+  {
+    "archivo": "retratos/obra-28-480.webp",
+    "sha256": "78a522dbd2ab13c6981a5177f782823f0f2e74269bc3b6a8915f9c3daf1f291c"
+  },
+  {
+    "archivo": "retratos/obra-29-320.webp",
+    "sha256": "cee12e012693b6045663ccf341a81e18cd5febfbd47edaceddebec89a2da2468"
+  },
+  {
+    "archivo": "retratos/obra-29-480.webp",
+    "sha256": "d41a2817802c690fdab43cabc31e41f3b59236bf6407129738c3dc46fead67ec"
+  },
+  {
+    "archivo": "retratos/obra-30-320.webp",
+    "sha256": "8ecc30a1cd7b2577ef743951ff885f667c9d63a88da71a1aab6e4cf605ec29dd"
+  },
+  {
+    "archivo": "retratos/obra-30-480.webp",
+    "sha256": "ee998657186bbee275fa421534134f85c38ebdbd4abe37611c5d7debf82b89c8"
+  },
+  {
+    "archivo": "retratos/obra-31-320.webp",
+    "sha256": "3dc3e49d73d11b3a5d00847aa33c177b5ec0d05815f794abca4b179400d74029"
+  },
+  {
+    "archivo": "retratos/obra-31-480.webp",
+    "sha256": "bcdda8da311d3156deaada4341de793f2f16c4e08ad7e2939d836931835eb386"
+  },
+  {
+    "archivo": "retratos/obra-32-320.webp",
+    "sha256": "df3ba70bca3432b34e02542ed229883e8861ffbeac0001a3c0469a984830da5a"
+  },
+  {
+    "archivo": "retratos/obra-32-480.webp",
+    "sha256": "bdbc68c3aab7abb096e7ad0d925e52a5244bcce9eac3d2d117960bde3feecf12"
+  },
+  {
+    "archivo": "retratos/obra-33-320.webp",
+    "sha256": "c10589d7ee2a394902399380d6682fbbc0bf93d7b5ebbd2fe45687d63437bd93"
+  },
+  {
+    "archivo": "retratos/obra-33-480.webp",
+    "sha256": "249f02ee7927f339b19a4548776e698807b4b771b07042c55a79bd810f7aed2d"
+  },
+  {
+    "archivo": "retratos/obra-34-320.webp",
+    "sha256": "cfde37ac5b8a0f58a743d1baea078a345821e805c6d529da117b66bceff72c6a"
+  },
+  {
+    "archivo": "retratos/obra-34-480.webp",
+    "sha256": "868b71fd5c61383c02eba47744e8cd4442276f5665a8d21b9dc4eec973234e23"
+  },
+  {
+    "archivo": "retratos/obra-35-320.webp",
+    "sha256": "59d522121efec75997df09baa4498aa5b417959e74155a9a881880c192328513"
+  },
+  {
+    "archivo": "retratos/obra-35-480.webp",
+    "sha256": "d6cb961dee6d2fca0d93adc49e5dc069c020f6bfbea5fbf44822c6156c6c308f"
+  },
+  {
+    "archivo": "retratos/obra-36-320.webp",
+    "sha256": "59865859381e50cec4d449d4977a4ae2258a8c37858028b77527f8faf9aba66f"
+  },
+  {
+    "archivo": "retratos/obra-36-480.webp",
+    "sha256": "423cfd66d8af66f05678e1ce7c25d14e683a39259ccffc584d759753da1076a7"
+  },
+  {
+    "archivo": "retratos/obra-37-320.webp",
+    "sha256": "0b9d79f244220a874c3ca19059a7f165b307d0b89edc5347644a4a7a88142d94"
+  },
+  {
+    "archivo": "retratos/obra-37-480.webp",
+    "sha256": "70fba89ad91795c4746e4494bc0e3f58e07b7c11c210b687bbf54e30dbef5a4b"
+  },
+  {
+    "archivo": "retratos/obra-38-320.webp",
+    "sha256": "2e766ae979c5d5abe726bedc5f8d1fa84fc9781c5a5fc8b4189da93c5e319c10"
+  },
+  {
+    "archivo": "retratos/obra-38-480.webp",
+    "sha256": "0f70394114d7fea661511e9f40376f8e53eedc95b5dc8f3f657947a77ff7cbf1"
+  }
+]

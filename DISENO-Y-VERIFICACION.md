@@ -140,3 +140,31 @@ escena usa de 10 a 19 texturas y de 46 a 206 llamadas de dibujo. A 320 px ningun
 desborda y todos los controles miden 44 px o más.
 
 Sin verificar: rendimiento en teléfonos de gama media y en Safari de iOS.
+
+## Obras de estudiantes con retrato en la Sala 01 (28 de noviembre de 2026)
+
+La coordinación del proyecto confirmó que el colegio tiene las autorizaciones firmadas por las
+familias. Se publicaron las 38 obras del catálogo: 37 con nombre y 35 con retrato. La obra 2 va sin
+nombre porque su autoría sigue por confirmar, y las fichas 2, 3 y 4 no traen retrato.
+
+- **Sala 3D.** Los seis marcos por categoría se reemplazaron por dos muros corridos de 3 m, uno a
+  cada lado, con un cuadro por obra a dos alturas. Cada cuadro tiene marco de madera oscura,
+  paspartú claro, el retrato y una cartela con el nombre, el curso y la categoría. Tocar el retrato
+  o la cartela abre la ficha: retrato, nombre, título, curso, categoría, reseña y el botón «Ver la
+  obra en…». Sobre los muros queda una franja de ventanal con vista al cielo. En celular se usan los
+  retratos de 240 × 320 px; en computador, los de 360 × 480 px.
+- **Galería de la página.** Cartela de museo bajo cada retrato: nombre, título en cursiva, curso,
+  reseña y enlace. Cuatro columnas a 1440 px, tres a 1024, dos a 768 y una lista con miniatura en
+  celular.
+- **Datos.** Los retratos se extraen del catálogo con el conversor. Se recortan a 3:4, se guardan en
+  WebP sin metadatos y con nombres de archivo sin datos personales, y entran al manifiesto SHA-256.
+  Las obras sin título en el catálogo aparecen como «Sin título», y las que no tienen enlace, con
+  «Enlace por confirmar».
+
+Verificación en el navegador integrado: la sala carga en unos 2,5 s con caché, y los 38 cuadros
+abren su ficha con el retrato y el enlace correctos. En celular emulado, la sala usa los retratos
+pequeños. La galería no se desborda a 1440, 1024, 768 ni 375 px, y todos sus controles miden 44 px o
+más. El build rechazó un retrato sin autorización y un archivo de retrato huérfano. Se comprobaron
+los seis enlaces de YouTube (todos responden) y el tipo de los archivos de Drive.
+
+Sin verificar: rendimiento de la sala con 38 retratos en un teléfono de gama media.

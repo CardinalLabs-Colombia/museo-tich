@@ -401,21 +401,42 @@ p:last-child { margin-bottom: 0; }
 .fichas-ambiente .plan-grid h3 { margin-block-start: 0; }
 .modo-kiosco .ambiente-intro, .modo-kiosco .en-preparacion { display: none; }
 
-/* Obras de la Sala 01: agrupadas por el marco de la galería 3D al que pertenecen. */
+/* Obras de la Sala 01, agrupadas por categoría. Cartela de museo: autor, título en cursiva,
+   curso, reseña y enlace, bajo el retrato. */
 .obras { padding-block-start: 96px; scroll-margin-top: 16px; }
-.obras-grupo { margin-block-start: 48px; scroll-margin-top: 24px; }
+.obras-grupo { margin-block-start: 56px; scroll-margin-top: 24px; }
 .obras-grupo h3 { display: flex; align-items: baseline; gap: 12px; }
 .obras-cuenta { font: 600 0.9375rem/1 var(--sans); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.obras-lista { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
-.obra { display: flex; flex-direction: column; border-top: 1px solid var(--line); padding: 22px 0 28px; }
+.obras-lista { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
+.obra { display: flex; flex-direction: column; gap: 16px; }
+.obra-retrato { display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; background: var(--paper-2); border: 8px solid var(--paper-3); outline: 1px solid var(--line); }
+.obra-emblema { display: grid; place-items: center; }
+.obra-emblema img { width: 40%; height: auto; opacity: 0.55; }
+.obra-texto { display: flex; flex-direction: column; flex: 1; }
 .obra h4 { margin: 0; font: 400 1.25rem/1.25 var(--display); color: var(--ink); text-wrap: balance; }
+.obra-titulo { margin: 4px 0 0; font: italic 400 1rem/1.35 var(--display); color: var(--text); }
 .obra .datos { margin-top: 8px; font-size: 0.875rem; }
-.obra-resena { margin: 12px 0 0; color: var(--text-2); font-size: 0.9375rem; }
-.obra .enlace { margin-top: auto; padding-top: 12px; color: var(--ink); }
-@media (max-width: 1023px) { .obras-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 720px) { .obras { padding-block-start: 72px; } .obras-lista { grid-template-columns: minmax(0, 1fr); } }
+.obra-resena { margin: 10px 0 0; color: var(--text-2); font-size: 0.9375rem; }
+.obra .enlace { margin-top: auto; padding-top: 12px; color: var(--ink); align-self: flex-start; }
+.obra-pendiente { margin: auto 0 0; padding-top: 12px; font-size: 0.875rem; color: var(--text-2); }
+.obra:target .obra-retrato { outline: 2px solid var(--gold); }
+@media (max-width: 1199px) { .obras-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .obras-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .obras { padding-block-start: 72px; }
+  .obras-lista { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .obra { flex-direction: row; align-items: flex-start; border-top: 1px solid var(--line); padding: 20px 0; }
+  .obra-retrato { flex: 0 0 96px; width: 96px; border-width: 4px; }
+}
 .modo-kiosco .obras { display: none; }
-.ficha-extra ul { margin: 0 0 16px; padding-left: 1.1em; max-height: 42vh; overflow: auto; color: var(--text-2); }
-.ficha-extra li { margin-bottom: 8px; }
-.ficha-extra strong { color: var(--ink); font-weight: 600; }
 .obras-grupo:focus { outline: none; }
+
+/* Ficha de una obra en la sala 3D: retrato a la izquierda y cartela a la derecha. */
+.ficha.ficha-obra { width: min(680px, calc(100% - 32px)); }
+.ficha-retrato { float: left; width: 168px; aspect-ratio: 3 / 4; height: auto; object-fit: cover; margin: 4px 24px 12px 0; border: 6px solid #fff; outline: 1px solid var(--line); background: var(--paper-2); }
+.ficha-obra #ficha-texto { font: italic 400 1.0625rem/1.4 var(--display); color: var(--text); }
+.ficha-obra #ficha-texto:empty { display: none; }
+.ficha-obra .ficha-cuerpo { display: flow-root; }
+.ficha-extra p { margin: 0 0 16px; }
+.ficha-extra .boton { margin-bottom: 4px; }
+@media (max-width: 520px) { .ficha-retrato { float: none; width: 132px; margin: 0 0 16px; } }
