@@ -7,6 +7,9 @@
   if (!entrar) return;
   const ambiente = JSON.parse(entrar.closest('[data-ambiente]').dataset.ambiente);
   const planLector = ambiente.numero === 1;
+  // Obras autorizadas por marco (solo Sala 01): [{ ancla, obras: [{ titulo, curso, nombre }] }].
+  const obrasMarcos = ambiente.obrasMarcos ?? [];
+  const obrasDe = (n) => obrasMarcos[n - 1]?.obras ?? [];
   const obstaculos = [];
   const marco = document.querySelector('#recorrido-marco');
   const poster = document.querySelector('#recorrido-poster');
@@ -74,7 +77,23 @@
     g.fillStyle = COLOR.papel; g.font = `italic 400 150px ${SERIF}`; g.fillText('De lectores a creadores', 1024, 268);
     return c.toDataURL('image/png');
   }
+  function texturaConObras(n) {
+    const obras = obrasDe(n);
+    const [c, g] = lienzo(640, 800, '#f7f3ea');
+    g.fillStyle = '#e9bb40'; g.fillRect(0, 0, 640, 12);
+    g.textAlign = 'center';
+    g.fillStyle = COLOR.oroTinta; g.font = `700 28px ${SANS}`; g.fillText(`ESPACIO ${String(n).padStart(2, '0')}`, 320, 92);
+    g.fillStyle = COLOR.tinta; g.font = `italic 400 50px ${SERIF}`;
+    const y = parrafo(g, ambiente.marcos[n - 1], 320, 168, 540, 58);
+    g.font = `400 150px ${SERIF}`; g.fillText(String(obras.length), 320, y + 150);
+    g.fillStyle = COLOR.texto2; g.font = `400 30px ${SANS}`; g.fillText(obras.length === 1 ? 'obra de estudiantes' : 'obras de estudiantes', 320, y + 200);
+    g.textAlign = 'left'; g.font = `400 24px ${SANS}`; g.fillStyle = COLOR.texto;
+    obras.slice(0, 3).forEach((o, i) => g.fillText('· ' + o.titulo, 70, y + 270 + i * 36, 500));
+    g.textAlign = 'center'; g.fillStyle = COLOR.oroTinta; g.font = `700 24px ${SANS}`; g.fillText('Toca para ver la lista', 320, 760);
+    return c.toDataURL('image/png');
+  }
   function texturaReservado(n) {
+    if (obrasDe(n).length) return texturaConObras(n);
     const [c, g] = lienzo(640, 800, '#efe8da');
     g.strokeStyle = '#cbbd9f'; g.lineWidth = 3; g.setLineDash([14, 12]); g.strokeRect(46, 46, 548, 708);
     g.setLineDash([]);
@@ -90,7 +109,8 @@
     g.fillStyle = COLOR.texto2; g.font = `400 28px ${SANS}`;
     g.fillText(ambiente.marcos[n - 1], 40, 156, 432);
     g.fillText('Calendario B', 40, 198);
-    g.fillStyle = COLOR.oroTinta; g.font = `700 26px ${SANS}`; g.fillText('POR INCORPORAR', 40, 268);
+    const cantidad = obrasDe(n).length;
+    g.fillStyle = COLOR.oroTinta; g.font = `700 26px ${SANS}`; g.fillText(cantidad ? `${cantidad} ${cantidad === 1 ? 'OBRA' : 'OBRAS'}` : 'POR INCORPORAR', 40, 268);
     return c.toDataURL('image/png');
   }
 
@@ -785,6 +805,7 @@
       return;
     }
     if (!ficha) return;
+    ficha.querySelector('.ficha-extra')?.remove();
     const titulo = ficha.querySelector('#ficha-titulo');
     const datos = ficha.querySelector('#ficha-datos');
     const texto = ficha.querySelector('#ficha-texto');
@@ -799,10 +820,50 @@
       datos.innerHTML = `<span>Paso ${i + 1} de 3</span><span>Plan Lector 2026</span>`;
       texto.textContent = PILARES[i].texto;
     } else {
-      const n = String(objetivo.dataset.indice).padStart(2, '0');
-      titulo.textContent = ambiente.marcos[Number(n) - 1];
-      datos.innerHTML = '<span>Plan Lector 2026</span><span>Calendario B</span>';
-      texto.textContent = 'Este marco está reservado para una producción de los estudiantes. Se exhibirá cuando cuente con la autorización institucional y la revisión de derechos y datos personales.';
+      const n = Number(objetivo.dataset.indice);
+      const obras = obrasDe(n);
+      titulo.textContent = ambiente.marcos[n - 1];
+      datos.innerHTML = obras.length
+        ? `<span>${obras.length} ${obras.length === 1 ? 'obra' : 'obras'}</span><span>Plan Lector 2026</span>`
+        : '<span>Plan Lector 2026</span><span>Calendario B</span>';
+      if (!obras.length) {
+        texto.textContent = 'Este marco está reservado para una producción de los estudiantes. Se exhibirá cuando cuente con la autorización institucional y la revisión de derechos y datos personales.';
+      } else {
+        texto.textContent = 'Obras de estudiantes en esta categoría:';
+        const extra = document.createElement('div');
+        extra.className = 'ficha-extra';
+        const lista = document.createElement('ul');
+        for (const o of obras) {
+          const li = document.createElement('li');
+          const t = document.createElement('strong');
+          t.textContent = o.titulo;
+          li.append(t, document.createTextNode(` · Curso ${o.curso}${o.nombre ? ' · ' + o.nombre : ''}`));
+          lista.append(li);
+        }
+        extra.append(lista);
+        const ancla = obrasMarcos[n - 1]?.ancla;
+        if (ancla && !kiosco && document.getElementById('obras-' + ancla)) {
+          const ir = document.createElement('a');
+          ir.className = 'enlace';
+          ir.href = '#obras-' + ancla;
+          ir.textContent = 'Ver estas obras con su enlace';
+          ir.addEventListener('click', (e) => {
+            e.preventDefault();
+            ficha.close();
+            salir();
+            // Después de cerrar la sala: el foco va al grupo de obras y la página salta hasta él.
+            requestAnimationFrame(() => {
+              const grupo = document.getElementById('obras-' + ancla);
+              grupo.setAttribute('tabindex', '-1');
+              grupo.focus({ preventScroll: true });
+              grupo.scrollIntoView({ block: 'start' });
+              history.replaceState(null, '', '#obras-' + ancla);
+            });
+          });
+          extra.append(ir);
+        }
+        ficha.querySelector('.ficha-cuerpo').append(extra);
+      }
     }
     teclas.clear();
     if (!ficha.open) ficha.showModal();

@@ -5,6 +5,8 @@ import VisorPieza from '../../components/VisorPieza.astro';
 import Icono from '../../components/Icono.astro';
 import piezas from '../../data/piezas.json';
 import { ambientes } from '../../data/ambientes.mjs';
+import obrasSala01 from '../../data/obras-sala01.json';
+import { CATEGORIAS, plataforma } from '../../data/categorias.mjs';
 export async function getStaticPaths() {
   const salas = await getCollection('salas');
   return salas.map((sala) => ({ params: { slug: sala.data.slug }, props: { sala } }));
@@ -20,6 +22,13 @@ const num = (n) => String(n).padStart(2, '0');
 const obras = piezas.filter((pieza) => pieza.autorizada && pieza.sala === d.slug);
 const base = import.meta.env.BASE_URL;
 const vista = base + 'recursos/sala' + num(d.numero) + '-vista';
+// Obras de estudiantes (solo Sala 01): ya filtradas y validadas en el build (scripts/archivo.mjs).
+const obrasEstudiantes = d.numero === 1 ? obrasSala01 : [];
+const grupos = CATEGORIAS.map((c) => ({ ...c, obras: obrasEstudiantes.filter((o) => o.categoria === c.nombre) })).filter((g) => g.obras.length);
+// Lo que necesita la sala 3D para rotular cada marco: títulos, curso y nombre si está autorizado.
+const obrasMarcos = d.numero === 1
+  ? CATEGORIAS.map((c) => ({ ancla: c.ancla, obras: obrasEstudiantes.filter((o) => o.categoria === c.nombre).map((o) => ({ titulo: o.titulo, curso: o.curso, nombre: o.nombre ?? '' })) }))
+  : undefined;
 const url = new URL(base + 'museo/' + d.slug + '/', Astro.site).href;
 const jsonld = JSON.stringify({
   '@context': 'https://schema.org',
@@ -33,6 +42,8 @@ const jsonld = JSON.stringify({
   dateCreated: '2026',
   hasPart: { '@type': 'WebPageElement', name: ambiente.nombre, description: ambiente.resumen, url: url + '#recorrido' },
   creativeWorkStatus: d.estado === 'activa' ? 'Published' : 'Incomplete',
+  // Las obras se describen con autoría institucional: los nombres de estudiantes no van en los metadatos.
+  ...(obrasEstudiantes.length ? { mainEntity: { '@type': 'ItemList', numberOfItems: obrasEstudiantes.length, itemListElement: obrasEstudiantes.map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'CreativeWork', name: o.titulo, description: o.resena, url: o.enlace, genre: o.categoria, educationalLevel: 'Curso ' + o.curso, dateCreated: '2026', creator: { '@type': 'EducationalOrganization', name: 'Tich School' } } })) } } : {}),
 }).replace(/</g, '\\u003c');
 const PILARES = [
   { titulo: 'Leer para comprender', texto: 'La lectura abre un diálogo entre las historias y la vida. Comprender, preguntar e interpretar permite que cada estudiante construya una mirada propia sobre lo que lee.', acento: 'amarillo' },
@@ -58,7 +69,7 @@ const PILARES = [
 
   <div class="wrap sala-cuerpo">
     <section id="recorrido" class="recorrido" aria-labelledby="titulo-recorrido"
-        data-ambiente={JSON.stringify({ ...ambiente, numero: d.numero, calendario: d.calendario })}>
+        data-ambiente={JSON.stringify({ ...ambiente, numero: d.numero, calendario: d.calendario, obrasMarcos })}>
         <div class="ambiente-intro">
           <div><h2 id="titulo-recorrido" class="titulo-recorrido">{ambiente.nombre}</h2><p>{ambiente.resumen}</p></div>
           <span class="datos"><Icono nombre="cubo" /> Recorrido 3D</span>
@@ -116,6 +127,30 @@ const PILARES = [
       <section class="piezas" aria-labelledby="titulo-piezas">
         <h2 id="titulo-piezas">Obras de la colección</h2>
         {obras.map((pieza) => <VisorPieza pieza={pieza} />)}
+      </section>
+    )}
+
+    {grupos.length > 0 && (
+      <section class="obras" id="obras" aria-labelledby="titulo-obras">
+        <div class="encabezado">
+          <h2 id="titulo-obras">Obras de la sala</h2>
+          <p class="datos"><span>{obrasEstudiantes.length} obras</span><span>Plan Lector 2026</span></p>
+        </div>
+        {grupos.map((g) => (
+          <section class="obras-grupo" id={'obras-' + g.ancla} aria-labelledby={'titulo-' + g.ancla}>
+            <h3 id={'titulo-' + g.ancla}>{g.nombre}<span class="obras-cuenta">{g.obras.length}</span></h3>
+            <ul class="obras-lista">
+              {g.obras.map((o) => (
+                <li class="obra">
+                  <h4>{o.titulo}</h4>
+                  <p class="datos"><span>Curso {o.curso}</span>{o.nombre && <span>{o.nombre}</span>}</p>
+                  {o.resena && <p class="obra-resena">{o.resena}</p>}
+                  <a class="enlace" href={o.enlace} target="_blank" rel="noopener noreferrer">Ver la obra en {plataforma(o.enlace)}<Icono nombre="flecha-diagonal" /><span class="visualmente-oculto"> (se abre en otra pestaña)</span></a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </section>
     )}
 

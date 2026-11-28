@@ -124,9 +124,9 @@ repositorio público.
 
 ### Llevar producciones a los marcos de la Sala 01
 
-Los seis marcos de la sala 3D (`public/scripts/recorrido.js`, función `texturaReservado`) muestran
-hoy "Producción por incorporar". Para exhibir una producción autorizada, sustituye la textura del
-marco por la imagen de la obra y actualiza su cartela y su ficha en el mismo archivo.
+Cada uno de los seis marcos de la sala 3D corresponde a una categoría (`src/data/categorias.mjs`).
+Mientras no haya obras cargadas, muestran "Producción por incorporar". Se llenan solos con las obras
+de `src/data/obras-sala01.json`: ver [Obras de estudiantes en la Sala 01](#obras-de-estudiantes-en-la-sala-01).
 
 ## Licencias y procedencia
 
@@ -146,4 +146,31 @@ Las seis salas tienen un recorrido local en A-Frame. Los ambientes, su texto int
 
 Los paisajes se dibujan localmente con geometría sencilla y texturas generadas en el navegador. La pérgola de escucha y la terraza son espacios al aire libre. Los bordes de las plataformas delimitan el área transitable. La galería del Plan Lector, la hemeroteca, la redacción y el archivo tienen vistas al exterior por sus ventanales.
 
-El catálogo aportado contiene 38 fichas de la Sala 01. Sus formatos orientan los marcos de esa galería. Los datos, retratos, enlaces y reseñas del documento fuente se mantienen fuera del repositorio. Para incorporar producciones, primero prepara una copia apta para publicación con autoría institucional y verifica sus derechos, metadatos, archivos y permisos. El estado de preparación de las demás salas corresponde al contenido de sus exposiciones.
+El catálogo aportado contiene 38 fichas de la Sala 01. Sus formatos orientan los marcos de esa galería. El documento fuente y sus retratos se mantienen fuera del repositorio. Al repositorio solo llegan, desde la planilla de autorizaciones, los datos de las obras autorizadas (ver la sección siguiente). El estado de preparación de las demás salas corresponde al contenido de sus exposiciones.
+
+## Obras de estudiantes en la Sala 01
+
+Las obras se publican con la **opción B** acordada con el colegio: título, curso, categoría, reseña y
+enlace. El nombre del estudiante solo aparece cuando la autorización firmada de su familia lo incluye.
+Los retratos no se publican.
+
+1. El colegio llena la planilla de autorizaciones (`Planilla-autorizaciones-Sala01.xlsx`). Contiene
+   datos de menores y **se guarda fuera de este repositorio**: `.gitignore` bloquea `.xlsx`, `.csv` y
+   `.docx`.
+2. Desde la carpeta del museo:
+
+   ```powershell
+   python herramientas/planilla_a_obras.py "C:\ruta\Planilla-autorizaciones-Sala01.xlsx"
+   npm run build
+   ```
+
+   El script copia a `src/data/obras-sala01.json` solo las filas con «Sí» en publicar, y el nombre
+   solo con «Sí» en mostrar el nombre. Requiere Python con `openpyxl`.
+3. El build (`scripts/archivo.mjs`) se detiene si encuentra una obra sin autorización, un nombre sin
+   permiso, un campo no previsto (por ejemplo, un retrato), una categoría desconocida, un enlace sin
+   `https://` o una reseña de más de 300 caracteres.
+
+Con obras cargadas, la Sala 01 muestra «Obras de la sala» agrupadas por categoría. Cada uno de los
+seis marcos de la sala 3D indica cuántas obras tiene su categoría, y al tocarlo abre la lista con un
+enlace a la galería. Los metadatos schema.org describen las obras con autoría institucional y sin
+nombres de estudiantes.

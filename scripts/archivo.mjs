@@ -33,3 +33,27 @@ for (const file of files) if (!allowed.has(file)) throw new Error('Archivo en pu
 const manifest = await Promise.all(files.map(async file => ({archivo:relative(publicRoot,file).split(sep).join('/'),sha256:createHash('sha256').update(await readFile(file)).digest('hex')})));
 await writeFile('public/catalogo.json', JSON.stringify(approved, null, 2) + '\n');
 await writeFile('public/manifiesto-sha256.json', JSON.stringify(manifest, null, 2) + '\n');
+
+// Obras de la Sala 01. Solo entran obras con autorización. El nombre del estudiante solo puede
+// aparecer cuando la autorización firmada lo incluye (nombreAutorizado: true). Cualquier campo
+// extra (por ejemplo, un retrato) detiene el build para que no se publique por accidente.
+const { CATEGORIAS } = await import('../src/data/categorias.mjs');
+const categorias = new Set(CATEGORIAS.map((c) => c.nombre));
+const obras = JSON.parse(await readFile('src/data/obras-sala01.json', 'utf8'));
+if (!Array.isArray(obras)) throw new Error('obras-sala01.json debe ser una lista');
+const permitidos = new Set(['titulo', 'curso', 'categoria', 'resena', 'enlace', 'autorizada', 'nombreAutorizado', 'nombre']);
+obras.forEach((obra, i) => {
+  const donde = `obras-sala01.json, obra ${i + 1}`;
+  for (const clave of Object.keys(obra)) if (!permitidos.has(clave)) throw new Error(`${donde}: campo no permitido «${clave}»`);
+  if (obra.autorizada !== true) throw new Error(`${donde}: falta la autorización para publicar`);
+  for (const campo of ['titulo', 'curso', 'categoria', 'enlace']) {
+    if (typeof obra[campo] !== 'string' || !obra[campo].trim()) throw new Error(`${donde}: falta «${campo}»`);
+  }
+  if (!categorias.has(obra.categoria)) throw new Error(`${donde}: categoría desconocida «${obra.categoria}»`);
+  if (!/^https:\/\/[^\s]+$/.test(obra.enlace)) throw new Error(`${donde}: el enlace debe empezar por https://`);
+  if (obra.resena !== undefined && (typeof obra.resena !== 'string' || obra.resena.length > 300)) throw new Error(`${donde}: la reseña supera 300 caracteres`);
+  if (obra.nombre !== undefined) {
+    if (obra.nombreAutorizado !== true) throw new Error(`${donde}: hay un nombre sin autorización para mostrarlo`);
+    if (typeof obra.nombre !== 'string' || !obra.nombre.trim()) throw new Error(`${donde}: nombre vacío`);
+  }
+});

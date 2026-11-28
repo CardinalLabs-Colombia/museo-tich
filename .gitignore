@@ -2,3 +2,8 @@ node_modules/
 dist/
 .astro/
 .taste-skill/
+# Planillas con datos de estudiantes: nunca en el repositorio público
+*.xlsx
+*.xls
+*.csv
+*.docx

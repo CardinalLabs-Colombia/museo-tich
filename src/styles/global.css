@@ -400,3 +400,22 @@ p:last-child { margin-bottom: 0; }
 .fichas-ambiente .plan-grid { margin-block-start: 24px; }
 .fichas-ambiente .plan-grid h3 { margin-block-start: 0; }
 .modo-kiosco .ambiente-intro, .modo-kiosco .en-preparacion { display: none; }
+
+/* Obras de la Sala 01: agrupadas por el marco de la galería 3D al que pertenecen. */
+.obras { padding-block-start: 96px; scroll-margin-top: 16px; }
+.obras-grupo { margin-block-start: 48px; scroll-margin-top: 24px; }
+.obras-grupo h3 { display: flex; align-items: baseline; gap: 12px; }
+.obras-cuenta { font: 600 0.9375rem/1 var(--sans); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.obras-lista { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.obra { display: flex; flex-direction: column; border-top: 1px solid var(--line); padding: 22px 0 28px; }
+.obra h4 { margin: 0; font: 400 1.25rem/1.25 var(--display); color: var(--ink); text-wrap: balance; }
+.obra .datos { margin-top: 8px; font-size: 0.875rem; }
+.obra-resena { margin: 12px 0 0; color: var(--text-2); font-size: 0.9375rem; }
+.obra .enlace { margin-top: auto; padding-top: 12px; color: var(--ink); }
+@media (max-width: 1023px) { .obras-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .obras { padding-block-start: 72px; } .obras-lista { grid-template-columns: minmax(0, 1fr); } }
+.modo-kiosco .obras { display: none; }
+.ficha-extra ul { margin: 0 0 16px; padding-left: 1.1em; max-height: 42vh; overflow: auto; color: var(--text-2); }
+.ficha-extra li { margin-bottom: 8px; }
+.ficha-extra strong { color: var(--ink); font-weight: 600; }
+.obras-grupo:focus { outline: none; }
