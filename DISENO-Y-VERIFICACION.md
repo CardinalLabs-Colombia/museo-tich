@@ -168,3 +168,46 @@ más. El build rechazó un retrato sin autorización y un archivo de retrato hu�
 los seis enlaces de YouTube (todos responden) y el tipo de los archivos de Drive.
 
 Sin verificar: rendimiento de la sala con 38 retratos en un teléfono de gama media.
+
+## Paquete de migración de J.L. Santos (28 de noviembre de 2026, noche)
+
+Se revisó el paquete `recursoos completo` (5 ZIP, 231 MB; el quinto repite los otros cuatro y
+agrega las portadas de sala, una canción y una presentación). Se integró lo confirmado:
+
+- **Sala 01.** Correcciones del inventario: nombre y título de la obra 2, enlaces de las obras 3, 25
+  y 36, nombre corregido de la 25 y siete cursos. Las fichas 2, 3 y 4 ya no muestran el emblema:
+  usan la imagen representativa de la obra (dos fotogramas de video y la tarjeta de la Cápsula para
+  la obra de Yade Medina), completa y sin recorte. Las 38 obras tienen nombre, imagen y enlace.
+- **Cápsula del Tiempo.** Pasa a sala abierta con sus 28 obras, en galería y en el archivo 3D (dos
+  anaqueles por lado al frente y las obras en los muros laterales, cerca de la entrada). Los
+  retratos son de estudiantes ya publicados en la Sala 01; las 9 obras de Calendario A usan su
+  portada ilustrada, y cuatro registros, su tarjeta de título.
+- **Portadas** institucionales en la cabecera de cada sala; la Sala 02 muestra el logotipo de la
+  revista «Letras en Movimiento» y sigue en preparación.
+- **Bienvenida de la Sala 01** con el reproductor del navegador (reproducir, pausa, avance). No
+  arranca sola.
+- **Conoce a tus anfitriones**: imagen fija de cada avatar (render de busto hecho con model-viewer)
+  y el modelo 3D a pedido.
+
+No se publicó:
+
+- La canción «So Tender» de Say Sue Me, propuesta para la Sala 02: es música comercial con
+  derechos de autor.
+- La presentación de Jhonar David Rodríguez González (11B): no está en el inventario de la Cápsula
+  y no tiene título, reseña ni enlace.
+- Los enlaces a ExhVerse y los textos de bienvenida propuestos: el paquete los deja sujetos a la
+  decisión de J.L. Santos y Dirección.
+- Los PDF originales de Calendario A: se enlazan en Drive, como pide el paquete.
+
+Los avatares van con su tamaño original porque no se pudo usar la herramienta de optimización
+(gltf-transform); solo se descargan con «Ver en 3D».
+
+Verificación en el navegador integrado: las 38 fichas de la Sala 01 y las 28 de la Cápsula abren
+con su imagen, su nombre y su enlace, sin errores en la consola. El avatar de J.L. Santoz carga en
+menos de 1 s en local. Recepción, Sala 01, Cápsula, Sala 02 y Créditos no se desbordan a 1440,
+1024, 768 ni 375 px, y todos sus controles miden 44 px o más. Se rehicieron las vistas de entrada
+de la Sala 01 y de la Cápsula a partir de las escenas reales.
+
+Sin verificar: carga de los avatares por la red del colegio y en teléfonos reales, y el contenido
+sonoro de la bienvenida (es una pista estéreo continua de 5 minutos: conviene confirmar que no
+incluye música de terceros).

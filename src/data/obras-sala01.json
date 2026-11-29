@@ -14,12 +14,17 @@
   },
   {
     "numero": 2,
-    "titulo": "Preso de mis propios libros",
+    "titulo": "Las palabras que nunca me atreví a decir",
     "categoria": "Creaciones audiovisuales",
     "autorizada": true,
     "curso": "11°",
-    "resena": "La ficha describe una historia sobre los pensamientos que guardamos en silencio y sobre el miedo, las emociones y el valor de encontrar una voz propia.",
-    "enlace": "https://www.youtube.com/watch?v=Y1Ui6hkhGZs"
+    "resena": "Una historia sobre los pensamientos que guardamos en silencio. A partir de mi experiencia y de la lectura, exploro el miedo a expresarme, las emociones y el valor de encontrar nuestra propia voz.",
+    "enlace": "https://www.youtube.com/watch?v=Y1Ui6hkhGZs",
+    "nombreAutorizado": true,
+    "nombre": "Emilio Vargas Rodríguez",
+    "retratoAutorizado": true,
+    "retrato": "retratos/obra-02",
+    "tipoImagen": "obra"
   },
   {
     "numero": 3,
@@ -28,8 +33,12 @@
     "autorizada": true,
     "curso": "10C",
     "resena": "A partir de la historia de Hester Prynne, María José reflexiona sobre el daño de juzgar a alguien por su pasado. Su creación invita a mirar más allá de los prejuicios y a dar a cada persona la oportunidad de mostrar quién es.",
+    "enlace": "https://www.youtube.com/watch?v=ivJ-XHB6zSE",
     "nombreAutorizado": true,
-    "nombre": "María José Peláez Villarreal"
+    "nombre": "María José Peláez Villarreal",
+    "retratoAutorizado": true,
+    "retrato": "retratos/obra-03",
+    "tipoImagen": "obra"
   },
   {
     "numero": 4,
@@ -39,7 +48,10 @@
     "curso": "10C",
     "enlace": "https://open.spotify.com/episode/5r9252wL9sAzxdgOwiuVIq",
     "nombreAutorizado": true,
-    "nombre": "Yade Medina"
+    "nombre": "Yade Medina",
+    "retratoAutorizado": true,
+    "retrato": "retratos/obra-04",
+    "tipoImagen": "obra"
   },
   {
     "numero": 5,
@@ -121,6 +133,7 @@
     "titulo": "METAMORFOSIS: Cambios POR DENTRO",
     "categoria": "Creaciones visuales",
     "autorizada": true,
+    "curso": "9°",
     "resena": "A partir de la transformación de Samsa, Juan Sebastián se pregunta adónde conducen los pequeños cambios que acumulamos cada día. Su reflexión enlaza la lectura con los pasos que él mismo ha dado para cambiar su manera de pensar.",
     "enlace": "https://www.canva.com/design/DAHZfE78rlQ/zvhOhaS4b78E937wwFwlqA/view",
     "nombreAutorizado": true,
@@ -206,6 +219,7 @@
     "titulo": "Sin título",
     "categoria": "Creaciones visuales",
     "autorizada": true,
+    "curso": "8B",
     "enlace": "https://www.canva.com/design/DAHbXVDq87E/DpxGg5f0N3LMmWGveBdJYw/view",
     "nombreAutorizado": true,
     "nombre": "Juan Diego Castillo Cruz",
@@ -283,8 +297,10 @@
     "titulo": "Sin título",
     "categoria": "Creaciones audiovisuales",
     "autorizada": true,
+    "curso": "7B",
+    "enlace": "https://www.youtube.com/watch?v=0A08RiriJ6M",
     "nombreAutorizado": true,
-    "nombre": "Joseph Jahaziel Melo Barrera",
+    "nombre": "Joseph Hassiel Melo Barrera",
     "retratoAutorizado": true,
     "retrato": "retratos/obra-25"
   },
@@ -293,6 +309,7 @@
     "titulo": "Sin título",
     "categoria": "Creaciones visuales",
     "autorizada": true,
+    "curso": "7B",
     "enlace": "https://www.canva.com/design/DAHZTSEpOH8/WooblxTHNjkJkMByTn2a_A/view",
     "nombreAutorizado": true,
     "nombre": "Juan Sebastian Márquez Torres",
@@ -330,6 +347,7 @@
     "titulo": "Sin título",
     "categoria": "Creaciones visuales",
     "autorizada": true,
+    "curso": "7A",
     "enlace": "https://canva.link/93892x97xiiggyh",
     "nombreAutorizado": true,
     "nombre": "Manuela Parra Homez",
@@ -378,6 +396,7 @@
     "titulo": "Sin título",
     "categoria": "Reflexiones de lectura",
     "autorizada": true,
+    "curso": "6B",
     "enlace": "https://docs.google.com/videos/d/1vJIfL4LbkBK7PCrJhb4Gh31ArOXFVDmO1ytJQ6Hm_mI/play?usp=sharing",
     "nombreAutorizado": true,
     "nombre": "Josue Bejarano Salamanca",
@@ -411,6 +430,8 @@
     "titulo": "Sin título",
     "categoria": "Creaciones audiovisuales",
     "autorizada": true,
+    "curso": "6B",
+    "enlace": "https://www.youtube.com/shorts/ri39GLH39SM",
     "nombreAutorizado": true,
     "nombre": "Esteban Miguel González Barroso",
     "retratoAutorizado": true,

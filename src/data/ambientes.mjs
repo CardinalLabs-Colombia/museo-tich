@@ -57,14 +57,14 @@ export const ambientes = {
   },
   6: {
     nombre: 'Archivo de memoria',
-    resumen: 'Un archivo de vidrio bajo un cielo nocturno. Sus estanterías y mesa de consulta guardarán la memoria de 2026.',
-    alt: 'Archivo azul de vidrio con anaqueles de madera, un cielo estrellado y un estanque exterior.',
+    resumen: 'Un archivo de vidrio bajo un cielo nocturno. Sus estanterías guardan la memoria de 2026, y sus muros, las obras de la cápsula.',
+    alt: 'Archivo de vidrio bajo un cielo estrellado, con anaqueles de madera, una mesa de consulta y las obras de la cápsula enmarcadas en los muros laterales.',
     ancho: 11, fondo: 13, alto: 3.8, inicio: 5.15,
     muro: '#d9cdb8', fondoMuro: '#19334d', piso: '#9e8469', mueble: '#67503d', luz: '#ffe8bf',
     fichas: [
-      ficha('Calendarios A y B', 'Los anaqueles organizan la memoria de 2026 por calendario. Las piezas ingresarán al archivo cuando estén autorizadas.'),
-      ficha('Fichas del archivo', 'Cada pieza conservará su título público, fecha, autoría institucional y condiciones de uso.'),
-      ficha('Consulta de la cápsula', 'La cápsula reunirá los archivos aprobados y sus metadatos para que se puedan consultar a largo plazo.'),
+      ficha('Calendarios A y B', 'Los anaqueles organizan la memoria de 2026. En los muros laterales, cerca de la entrada, están las obras de la cápsula: toca una imagen para abrir su ficha.'),
+      ficha('Fichas del archivo', 'Cada obra conserva su título, su autor, su curso y el enlace a la obra original.'),
+      ficha('Consulta de la cápsula', 'La cápsula reúne las creaciones de 2026 para que se puedan volver a mirar con el paso del tiempo.'),
     ],
   },
 };

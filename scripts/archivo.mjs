@@ -31,50 +31,58 @@ async function walk(folder) {
 const files = await walk(worksRoot);
 for (const file of files) if (!allowed.has(file)) throw new Error('Archivo en public/obras sin registro autorizado: ' + relative(publicRoot,file));
 
-// Obras de la Sala 01. Solo entran obras con autorización. El nombre del estudiante solo puede
-// aparecer cuando la autorización firmada lo incluye (nombreAutorizado: true), y el retrato solo
-// con retratoAutorizado: true. Cualquier campo no previsto detiene el build para que no se
-// publique nada por accidente.
+// Obras de estudiantes (Sala 01 y Cápsula del Tiempo). Solo entran obras con autorización. El
+// nombre del estudiante solo puede aparecer con nombreAutorizado: true, y la imagen solo con
+// retratoAutorizado: true. Cualquier campo no previsto detiene el build para que no se publique
+// nada por accidente, y cada imagen de la carpeta debe pertenecer a una obra autorizada.
 const { CATEGORIAS } = await import('../src/data/categorias.mjs');
 const categorias = new Set(CATEGORIAS.map((c) => c.nombre));
-const obras = JSON.parse(await readFile('src/data/obras-sala01.json', 'utf8'));
-if (!Array.isArray(obras)) throw new Error('obras-sala01.json debe ser una lista');
-const permitidos = new Set(['numero', 'titulo', 'curso', 'categoria', 'resena', 'enlace', 'autorizada', 'nombreAutorizado', 'nombre', 'retratoAutorizado', 'retrato']);
-const retratosRoot = resolve(publicRoot, 'retratos');
-const retratosPermitidos = new Set();
-const numeros = new Set();
-for (const [i, obra] of obras.entries()) {
-  const donde = `obras-sala01.json, obra ${i + 1}`;
-  for (const clave of Object.keys(obra)) if (!permitidos.has(clave)) throw new Error(`${donde}: campo no permitido «${clave}»`);
-  if (obra.autorizada !== true) throw new Error(`${donde}: falta la autorización para publicar`);
-  if (!Number.isInteger(obra.numero) || obra.numero < 1 || numeros.has(obra.numero)) throw new Error(`${donde}: número de ficha ausente o repetido`);
-  numeros.add(obra.numero);
-  for (const campo of ['titulo', 'categoria']) {
-    if (typeof obra[campo] !== 'string' || !obra[campo].trim()) throw new Error(`${donde}: falta «${campo}»`);
-  }
-  for (const campo of ['curso', 'resena', 'enlace']) {
-    if (obra[campo] !== undefined && (typeof obra[campo] !== 'string' || !obra[campo].trim())) throw new Error(`${donde}: «${campo}» vacío`);
-  }
-  if (!categorias.has(obra.categoria)) throw new Error(`${donde}: categoría desconocida «${obra.categoria}»`);
-  if (obra.enlace !== undefined && !/^https:\/\/[^\s]+$/.test(obra.enlace)) throw new Error(`${donde}: el enlace debe empezar por https://`);
-  if (obra.resena !== undefined && obra.resena.length > 300) throw new Error(`${donde}: la reseña supera 300 caracteres`);
-  if (obra.nombre !== undefined) {
-    if (obra.nombreAutorizado !== true) throw new Error(`${donde}: hay un nombre sin autorización para mostrarlo`);
-    if (typeof obra.nombre !== 'string' || !obra.nombre.trim()) throw new Error(`${donde}: nombre vacío`);
-  }
-  if (obra.retrato !== undefined) {
-    if (obra.retratoAutorizado !== true) throw new Error(`${donde}: hay un retrato sin autorización para publicarlo`);
-    if (obra.retrato !== `retratos/obra-${String(obra.numero).padStart(2, '0')}`) throw new Error(`${donde}: ruta de retrato no válida`);
-    for (const tamano of ['320', '480']) {
-      const absoluto = resolve(publicRoot, `${obra.retrato}-${tamano}.webp`);
-      if (!(await stat(absoluto).catch(() => null))?.isFile()) throw new Error(`${donde}: falta ${obra.retrato}-${tamano}.webp`);
-      retratosPermitidos.add(absoluto);
+const permitidos = new Set(['numero', 'referencia', 'titulo', 'tituloProvisional', 'curso', 'calendario', 'categoria', 'resena', 'enlace',
+  'autorizada', 'nombreAutorizado', 'nombre', 'retratoAutorizado', 'retrato', 'tipoImagen']);
+const imagenesObras = [];
+async function validarObras(archivo, carpeta, conCategoria) {
+  const obras = JSON.parse(await readFile(archivo, 'utf8'));
+  if (!Array.isArray(obras)) throw new Error(archivo + ' debe ser una lista');
+  const raizImagenes = resolve(publicRoot, carpeta);
+  const permitidas = new Set();
+  const numeros = new Set();
+  for (const [i, obra] of obras.entries()) {
+    const donde = `${archivo}, obra ${i + 1}`;
+    for (const clave of Object.keys(obra)) if (!permitidos.has(clave)) throw new Error(`${donde}: campo no permitido «${clave}»`);
+    if (obra.autorizada !== true) throw new Error(`${donde}: falta la autorización para publicar`);
+    if (!Number.isInteger(obra.numero) || obra.numero < 1 || numeros.has(obra.numero)) throw new Error(`${donde}: número de ficha ausente o repetido`);
+    numeros.add(obra.numero);
+    if (typeof obra.titulo !== 'string' || !obra.titulo.trim()) throw new Error(`${donde}: falta «titulo»`);
+    for (const campo of ['referencia', 'curso', 'resena', 'enlace', 'categoria']) {
+      if (obra[campo] !== undefined && (typeof obra[campo] !== 'string' || !obra[campo].trim())) throw new Error(`${donde}: «${campo}» vacío`);
+    }
+    if (conCategoria && !categorias.has(obra.categoria)) throw new Error(`${donde}: categoría desconocida «${obra.categoria}»`);
+    if (obra.calendario !== undefined && !['A', 'B'].includes(obra.calendario)) throw new Error(`${donde}: calendario no válido`);
+    if (obra.tituloProvisional !== undefined && obra.tituloProvisional !== true) throw new Error(`${donde}: tituloProvisional debe ser true`);
+    if (obra.enlace !== undefined && !/^https:\/\/[^\s]+$/.test(obra.enlace)) throw new Error(`${donde}: el enlace debe empezar por https://`);
+    if (obra.resena !== undefined && obra.resena.length > 300) throw new Error(`${donde}: la reseña supera 300 caracteres`);
+    if (obra.nombre !== undefined) {
+      if (obra.nombreAutorizado !== true) throw new Error(`${donde}: hay un nombre sin autorización para mostrarlo`);
+      if (typeof obra.nombre !== 'string' || !obra.nombre.trim()) throw new Error(`${donde}: nombre vacío`);
+    }
+    if (obra.tipoImagen !== undefined && !['obra', 'portada', 'tarjeta'].includes(obra.tipoImagen)) throw new Error(`${donde}: tipo de imagen no válido`);
+    if (obra.retrato !== undefined) {
+      if (obra.retratoAutorizado !== true) throw new Error(`${donde}: hay una imagen sin autorización para publicarla`);
+      if (obra.retrato !== `${carpeta}/obra-${String(obra.numero).padStart(2, '0')}`) throw new Error(`${donde}: ruta de imagen no válida`);
+      for (const tamano of ['320', '480']) {
+        const absoluto = resolve(publicRoot, `${obra.retrato}-${tamano}.webp`);
+        if (!(await stat(absoluto).catch(() => null))?.isFile()) throw new Error(`${donde}: falta ${obra.retrato}-${tamano}.webp`);
+        permitidas.add(absoluto);
+      }
     }
   }
+  const presentes = await walk(raizImagenes);
+  for (const file of presentes) if (!permitidas.has(file)) throw new Error(`Imagen en public/${carpeta} sin obra autorizada: ` + relative(publicRoot, file));
+  imagenesObras.push(...presentes);
 }
-const retratos = await walk(retratosRoot);
-for (const file of retratos) if (!retratosPermitidos.has(file)) throw new Error('Retrato en public/retratos sin obra autorizada: ' + relative(publicRoot, file));
+await validarObras('src/data/obras-sala01.json', 'retratos', true);
+await validarObras('src/data/obras-capsula.json', 'capsula', false);
 
-const manifest = await Promise.all([...files, ...retratos].map(async file => ({archivo:relative(publicRoot,file).split(sep).join('/'),sha256:createHash('sha256').update(await readFile(file)).digest('hex')})));
+const manifest = await Promise.all([...files, ...imagenesObras].map(async file => ({archivo:relative(publicRoot,file).split(sep).join('/'),sha256:createHash('sha256').update(await readFile(file)).digest('hex')})));
 await writeFile('public/catalogo.json', JSON.stringify(approved, null, 2) + '\n');
 await writeFile('public/manifiesto-sha256.json', JSON.stringify(manifest, null, 2) + '\n');

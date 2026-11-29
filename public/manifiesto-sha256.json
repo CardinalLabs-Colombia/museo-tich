@@ -8,6 +8,30 @@
     "sha256": "8d449fae59623bef41149efb24ef5b01fa682468fd8f74cbc35acaa70c862592"
   },
   {
+    "archivo": "retratos/obra-02-320.webp",
+    "sha256": "17d02a8b1947bf2ee4fc43e38e2af0aae33724431d51f6b060db6ba2cbc23d2b"
+  },
+  {
+    "archivo": "retratos/obra-02-480.webp",
+    "sha256": "5b65348346d9ae0619c5dea173d3977a934e23feedba9a702d3320470a4c7dff"
+  },
+  {
+    "archivo": "retratos/obra-03-320.webp",
+    "sha256": "8dd2eb98fc79457089ee15a86e3dbfe876f57a25ed76d752e01df1e87df50692"
+  },
+  {
+    "archivo": "retratos/obra-03-480.webp",
+    "sha256": "66c4a7577a286ae4a85d1404f0ddee05b3af4dcbb9d7421375f78ef88500ab1a"
+  },
+  {
+    "archivo": "retratos/obra-04-320.webp",
+    "sha256": "ca0040c1f3952d1ea6e9579a0e47ac1f7a437c19160552a5e86310cc77fdbab7"
+  },
+  {
+    "archivo": "retratos/obra-04-480.webp",
+    "sha256": "002a4d4ac56327b0a54da337e1418161305173f002a761cc8bd94c5c524265cf"
+  },
+  {
     "archivo": "retratos/obra-05-320.webp",
     "sha256": "e5def72e152904e2cd94a6360ab0b9f1a7c8425b385594b718872a137faf7753"
   },
@@ -278,5 +302,229 @@
   {
     "archivo": "retratos/obra-38-480.webp",
     "sha256": "0f70394114d7fea661511e9f40376f8e53eedc95b5dc8f3f657947a77ff7cbf1"
+  },
+  {
+    "archivo": "capsula/obra-01-320.webp",
+    "sha256": "87695e727be3be2d8c7a9c4284d082d4ddb2eb62da0724ce2644eb1d832d62aa"
+  },
+  {
+    "archivo": "capsula/obra-01-480.webp",
+    "sha256": "60b2f0de2ba7b3d7e7528654cf410a07f1bae7a08de9d39ff88f5d156bda1ae0"
+  },
+  {
+    "archivo": "capsula/obra-02-320.webp",
+    "sha256": "b67ec040cc1c742b49ddb1e7abdc4b738703832ebbdabaa00d540a6a3039c43b"
+  },
+  {
+    "archivo": "capsula/obra-02-480.webp",
+    "sha256": "45551574b39744f4a0aa90650a0d3739df4be2375aedfdb7cd096a5747e1cdb3"
+  },
+  {
+    "archivo": "capsula/obra-03-320.webp",
+    "sha256": "cf7bf0a40d3b92198799e7195b3d38fc78e62a73266c81d4e1ebfc95265ca8db"
+  },
+  {
+    "archivo": "capsula/obra-03-480.webp",
+    "sha256": "803c5744739325fe52d25a3e1a52caf8dda488a23c3548f16617676c9c41c20a"
+  },
+  {
+    "archivo": "capsula/obra-04-320.webp",
+    "sha256": "31d1a68f05801d830a5d678b6cad35cce056eae0f147b19e163306fb5b3c3083"
+  },
+  {
+    "archivo": "capsula/obra-04-480.webp",
+    "sha256": "7a0f6513ba51b3af8aada1235afbbc1b386e773106d56fd7e73c3aa46cee5b3f"
+  },
+  {
+    "archivo": "capsula/obra-05-320.webp",
+    "sha256": "05ae52bf6cf6a925315c7aed7eddfee444a5f1effa9277500c9647988d472f99"
+  },
+  {
+    "archivo": "capsula/obra-05-480.webp",
+    "sha256": "4b6944b14b26dd9f8f5ec5d42448d8977fb66dc48e1c12fbe8a79e287811297d"
+  },
+  {
+    "archivo": "capsula/obra-06-320.webp",
+    "sha256": "06323a7606fb480fb7ca9d2ba3e0207a274d43ccaba027f950e0e32da7868f8b"
+  },
+  {
+    "archivo": "capsula/obra-06-480.webp",
+    "sha256": "79fb8613a8ee39e495f11abb46b425e394c0fce3ec7f2419216e3171d05c8261"
+  },
+  {
+    "archivo": "capsula/obra-07-320.webp",
+    "sha256": "ca0040c1f3952d1ea6e9579a0e47ac1f7a437c19160552a5e86310cc77fdbab7"
+  },
+  {
+    "archivo": "capsula/obra-07-480.webp",
+    "sha256": "002a4d4ac56327b0a54da337e1418161305173f002a761cc8bd94c5c524265cf"
+  },
+  {
+    "archivo": "capsula/obra-08-320.webp",
+    "sha256": "36dd3ba29eea806dd3814ee11f148a9000b39c21abcae7fc10fc3c0756df93cc"
+  },
+  {
+    "archivo": "capsula/obra-08-480.webp",
+    "sha256": "40fb5c15a18bd671c8e494004a6fb8c872011f5462c624bbbf56edcba45fa914"
+  },
+  {
+    "archivo": "capsula/obra-09-320.webp",
+    "sha256": "67d6f8cf1e0b655caf35f05cb61a394624c0bbcc522fd357440feb1ad1713c6d"
+  },
+  {
+    "archivo": "capsula/obra-09-480.webp",
+    "sha256": "cb3a6f5b8c8b302f4189879fbfa79958ee0fa4dd045346b6341663c88db015f5"
+  },
+  {
+    "archivo": "capsula/obra-10-320.webp",
+    "sha256": "3d163c232d87af7f90a1f9de860bc94527b403c1ce05f8b07491fe27da903140"
+  },
+  {
+    "archivo": "capsula/obra-10-480.webp",
+    "sha256": "5be02bc3c35b2084bb9f695526e82ce89f1908aa20829a9fb2cd9975a538770f"
+  },
+  {
+    "archivo": "capsula/obra-11-320.webp",
+    "sha256": "3d163c232d87af7f90a1f9de860bc94527b403c1ce05f8b07491fe27da903140"
+  },
+  {
+    "archivo": "capsula/obra-11-480.webp",
+    "sha256": "5be02bc3c35b2084bb9f695526e82ce89f1908aa20829a9fb2cd9975a538770f"
+  },
+  {
+    "archivo": "capsula/obra-12-320.webp",
+    "sha256": "645d84f852193af2e0532e59b583670c79d787fae6bf21bfecd4b42ff5f98f84"
+  },
+  {
+    "archivo": "capsula/obra-12-480.webp",
+    "sha256": "981ebbe86c2957ac48c81906cff2e9dc4de18d8f8380b528e4d78bc325104c51"
+  },
+  {
+    "archivo": "capsula/obra-13-320.webp",
+    "sha256": "1ab946a958bf4d683a5c0c365bcbe62fceb666d5960faec5bd57128a3243919a"
+  },
+  {
+    "archivo": "capsula/obra-13-480.webp",
+    "sha256": "0a91ecf3070d32d99e3a598a22f9860cc1450ea4899c6270c776e4b7443a1fa0"
+  },
+  {
+    "archivo": "capsula/obra-14-320.webp",
+    "sha256": "49c19df3b3ab8cf2a22123e9cc7a106333e167faf442d13ad88377757fe5994a"
+  },
+  {
+    "archivo": "capsula/obra-14-480.webp",
+    "sha256": "5b32cd77b35a2b6667d61827fa9f67b1a1b6d98897e1f624f0895639f1204db3"
+  },
+  {
+    "archivo": "capsula/obra-15-320.webp",
+    "sha256": "42bc000a19efa291dbd462c8afdef83b983dbe206feded581cff485074ebb69f"
+  },
+  {
+    "archivo": "capsula/obra-15-480.webp",
+    "sha256": "b8ee33ff0ccf5d25295e17084203d7c55e6113bfbf447dead0aae9fde5f78520"
+  },
+  {
+    "archivo": "capsula/obra-16-320.webp",
+    "sha256": "f2e01d2f840982cfaf045c52cce28fc1e07974410e5d706878809a831f1b77a8"
+  },
+  {
+    "archivo": "capsula/obra-16-480.webp",
+    "sha256": "46e3ebd1a6d302fef063759f95719e5bfd65300bb64fcc5dc987a52ec2634130"
+  },
+  {
+    "archivo": "capsula/obra-17-320.webp",
+    "sha256": "10f986019336212bc26e00a1f66f58ce9f92db6dfb0b4b57eb2a2667bf164e62"
+  },
+  {
+    "archivo": "capsula/obra-17-480.webp",
+    "sha256": "a0a7198e0d49c8367841a5befe9d6bdf3a683f74c779a2d34227c4a573280186"
+  },
+  {
+    "archivo": "capsula/obra-18-320.webp",
+    "sha256": "36dd3ba29eea806dd3814ee11f148a9000b39c21abcae7fc10fc3c0756df93cc"
+  },
+  {
+    "archivo": "capsula/obra-18-480.webp",
+    "sha256": "40fb5c15a18bd671c8e494004a6fb8c872011f5462c624bbbf56edcba45fa914"
+  },
+  {
+    "archivo": "capsula/obra-19-320.webp",
+    "sha256": "00f88235a868039354b8952fd52ceaf8816a51a7de7c4e17a4183a2f100d4aab"
+  },
+  {
+    "archivo": "capsula/obra-19-480.webp",
+    "sha256": "1e431be66c655a486dcd705ef06481a36121895cf2d7d327754135f7b3ec9af0"
+  },
+  {
+    "archivo": "capsula/obra-20-320.webp",
+    "sha256": "efe265fcfb06c0a6fd4a25d8810fe28e33fcccf74b9773cadb231ba250c32306"
+  },
+  {
+    "archivo": "capsula/obra-20-480.webp",
+    "sha256": "6250d941f0e87908d2eabf879bcb8faa2b382a86ef5a75c03b60f18f920454a6"
+  },
+  {
+    "archivo": "capsula/obra-21-320.webp",
+    "sha256": "67d58feb484229130c38e683e999c6abe6a901dae65f7f066e743ae5e97b336e"
+  },
+  {
+    "archivo": "capsula/obra-21-480.webp",
+    "sha256": "a06f693bcfd40ee4b3c68a095e27d9d4df2011102d1a6e7c58bbc0978a77f456"
+  },
+  {
+    "archivo": "capsula/obra-22-320.webp",
+    "sha256": "265c8fd941643600fe29aa93380ae4ac5d60a5373c1ad0f5d009481573fc6251"
+  },
+  {
+    "archivo": "capsula/obra-22-480.webp",
+    "sha256": "05f90e1711ee62202a2e0f68547b3eba31167dbbd31fadfdc6f9865a92206024"
+  },
+  {
+    "archivo": "capsula/obra-23-320.webp",
+    "sha256": "023b450b7dac7a4341aaa1effc78221bc44aca6535f53c6c814e6b48aa5e3eb0"
+  },
+  {
+    "archivo": "capsula/obra-23-480.webp",
+    "sha256": "141490ff509df7b70626956e1c2a8a607eadfaa7e881da14379e6035c4316e5f"
+  },
+  {
+    "archivo": "capsula/obra-24-320.webp",
+    "sha256": "8548f8ea0876d1c09b3f48955e389cc56fa86a6c37cf7d1a780a79ef7481abde"
+  },
+  {
+    "archivo": "capsula/obra-24-480.webp",
+    "sha256": "410647573056372598a9da2ff36ae882a71abf05160051d42f2e355997c8dad1"
+  },
+  {
+    "archivo": "capsula/obra-25-320.webp",
+    "sha256": "274b857386502c49d985b59d2d6f32dda4b429ac5841bab5266ac7944989983a"
+  },
+  {
+    "archivo": "capsula/obra-25-480.webp",
+    "sha256": "636f575edd7e3ce51d18f5249bcf843327368c0bcb56886bf7141192d988f1c0"
+  },
+  {
+    "archivo": "capsula/obra-26-320.webp",
+    "sha256": "4e70264da50a86546a869b8a216bb563b1a63d7dab486d99243fad40d4a6d80b"
+  },
+  {
+    "archivo": "capsula/obra-26-480.webp",
+    "sha256": "774fd9580eaec5b7691d2f11c59db6b582b7af895220902e9791aa4913293336"
+  },
+  {
+    "archivo": "capsula/obra-27-320.webp",
+    "sha256": "880bfa2bccaab318a2da05b81d6cec2ddbe2a2fa0a2d1d6fac7eca0ac3bed338"
+  },
+  {
+    "archivo": "capsula/obra-27-480.webp",
+    "sha256": "09a25cd38190f9cf9275f5507cf50a3eafb0a1153a12d1f258539b1c5b585e29"
+  },
+  {
+    "archivo": "capsula/obra-28-320.webp",
+    "sha256": "7b8d6d6716ab7491466328c96d354776fce4fef3a32f485ebc14ebd78437e5a6"
+  },
+  {
+    "archivo": "capsula/obra-28-480.webp",
+    "sha256": "87ff9bdbee921b56a420e8c4377ca22e6cd1da60553893071ed52ce0c8c327e6"
   }
 ]

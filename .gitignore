@@ -7,3 +7,5 @@ dist/
 *.xls
 *.csv
 *.docx
+*.pptx
+*.mpeg

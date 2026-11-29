@@ -12,7 +12,8 @@ produce una carpeta `dist/` que cualquier servidor estático puede publicar tal 
   voz del navegador) y el directorio de las seis salas.
 - **Sala 01** (`/museo/de-lectores-a-creadores-2026/`): sala 3D navegable en A-Frame, con los paneles
   del Plan Lector y un retrato enmarcado por cada obra de estudiante, que abre su ficha con el enlace a la obra.
-- **Salas 02–06**: páginas "Exposición en preparación" con la misma plantilla.
+- **Cápsula del Tiempo** (`/museo/capsula-del-tiempo-2026/`): 28 obras en galería y en su archivo 3D.
+- **Salas 02 a 05**: ambientes 3D visitables con "Exposición en preparación" y su portada.
 - **Créditos y licencias** (`/creditos/`) y página de error 404.
 
 Las decisiones de diseño están en [DESIGN.md](DESIGN.md), y la verificación con capturas en
@@ -160,7 +161,7 @@ retrato del estudiante aparecen solo cuando la planilla marca esa autorización.
 2. Desde la carpeta del museo:
 
    ```powershell
-   python herramientas/planilla_a_obras.py "C:\ruta\Planilla-autorizaciones-Sala01.xlsx" --catalogo "C:\ruta\Catalogo.docx"
+   python herramientas/planilla_a_obras.py "C:\ruta\Planilla-autorizaciones-Sala01.xlsx" --catalogo "C:\ruta\Catalogo.docx" --imagenes "C:\ruta\Imagenes de apoyo Sala 01"
    npm run build
    ```
 
@@ -168,7 +169,9 @@ retrato del estudiante aparecen solo cuando la planilla marca esa autorización.
    nombre solo con «Sí» en mostrar el nombre, y el retrato solo con «Sí» en publicar el retrato.
    Los retratos salen del catálogo, recortados a 3:4, en WebP sin metadatos y con nombres de archivo
    sin datos personales (`public/retratos/obra-05-320.webp` y `-480.webp`). Si una autorización se
-   retira, el script borra ese retrato. Requiere Python con `openpyxl` y `Pillow`.
+   retira, el script borra ese retrato. Las fichas sin retrato en el catálogo toman una imagen
+   representativa de la obra de la carpeta `--imagenes` (archivos que empiezan por `S01-NN`), que
+   se muestra completa, sin recorte. Requiere Python con `openpyxl` y `Pillow`.
 3. El build (`scripts/archivo.mjs`) se detiene ante una obra sin autorización, un nombre o un
    retrato sin permiso, un archivo de `public/retratos/` que no pertenezca a una obra autorizada, un
    campo no previsto, una categoría desconocida, un enlace sin `https://` o una reseña de más de 300
@@ -179,3 +182,35 @@ el curso, la reseña y el enlace. En la sala 3D, cada obra es un cuadro en los m
 tocar el retrato o su cartela se abre la ficha con el botón para ver la obra. Las obras sin enlace
 muestran «Enlace por confirmar», y las que no tienen retrato, el emblema del colegio. Los metadatos
 schema.org describen las obras con autoría institucional, sin nombres ni retratos.
+
+## Cápsula del Tiempo
+
+La Cápsula (`/museo/capsula-del-tiempo-2026/`) muestra las 28 obras del inventario de J.L. Santos
+(corte del 28 de noviembre de 2026): 19 de la carga inicial y 9 de Calendario A. Cada obra enlaza
+a su original en Drive, Canva, YouTube, Genially o Spotify; los originales no se copian al sitio.
+
+```powershell
+python herramientas/capsula_a_obras.py "C:\ruta\03_Capsula_del_Tiempo.csv" --raiz "C:\ruta\Capsula del Tiempo" --confirmo-autorizaciones
+npm run build
+```
+
+El inventario no trae columnas de autorización, así que el script solo corre con
+`--confirmo-autorizaciones`. Escribe `src/data/obras-capsula.json` y las imágenes en
+`public/capsula/`: los retratos se recortan a 3:4, y las portadas de Calendario A y las tarjetas de
+título se muestran completas. Los títulos que el inventario marca como provisionales aparecen con
+«(título provisional)». El build valida esta lista con las mismas reglas que la de la Sala 01. En
+la sala 3D, las obras cuelgan en los muros laterales cerca de la entrada, junto a los anaqueles del
+archivo.
+
+## Portadas, bienvenida y anfitriones
+
+- **Portadas de las salas** (`public/recursos/portadas/`): recursos institucionales entregados con el
+  paquete de migración, en la cabecera de cada sala. La Sala 02 muestra el logotipo de la revista
+  «Letras en Movimiento».
+- **Bienvenida de la Sala 01** (`public/recursos/audio/bienvenida-sala01.mp3`): grabación editada por
+  J.L. Santos, recomprimida a 96 kbps. Se escucha con el reproductor del navegador, con
+  reproducción, pausa y avance, y nunca arranca sola.
+- **Conoce a tus anfitriones** (recepción): avatares 3D de J.L. Santoz y Sofía
+  (`public/anfitriones/*.glb`, 13 y 18 MB, tal como se recibieron). Se ve una imagen fija y el modelo
+  solo se descarga con «Ver en 3D». Los modelos no traen animaciones y están en pose de «T». Las
+  reseñas de trayectoria se agregarán cuando los anfitriones las aprueben.

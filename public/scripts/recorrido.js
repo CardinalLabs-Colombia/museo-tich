@@ -93,7 +93,8 @@
     const inicio = lineas.length === 1 ? 70 : 52;
     lineas.forEach((l, i) => g.fillText(l, 270, inicio + i * 44, 500));
     g.fillStyle = COLOR.oroTinta; g.font = `700 22px ${SANS}`;
-    g.fillText((o.curso ? `CURSO ${o.curso} · ` : '') + o.categoria.toUpperCase(), 270, inicio + lineas.length * 44 + 18, 500);
+    const pie = [o.curso && 'CURSO ' + o.curso, o.calendario && 'CALENDARIO ' + o.calendario, o.categoria && o.categoria.toUpperCase()].filter(Boolean).join(' · ');
+    g.fillText(pie, 270, inicio + lineas.length * 44 + 18, 500);
     return c.toDataURL('image/png');
   }
   function texturaReservado(n) {
@@ -348,7 +349,7 @@
       panel.dataset.indice = i;
     });
 
-    if (obrasSala.length) construirMurosRetratos();
+    if (obrasSala.length) construirMurosRetratos({ muro: 5.86, centro: 0, largo: 11.9 });
     else construirMarcosReservados();
 
     // Banca central
@@ -363,15 +364,16 @@
   }
 
   // Un cuadro por obra en dos muros corridos, a dos alturas. El muro llega a 3 m y deja ver el
-  // cielo por la parte alta de los ventanales. Tocar el retrato o su cartela abre la ficha.
-  function construirMurosRetratos() {
+  // cielo por la parte alta de los ventanales. Tocar la imagen o su cartela abre la ficha.
+  // muro: distancia del centro de la sala al eje del muro; centro y largo: tramo en z.
+  function construirMurosRetratos({ muro, centro, largo }) {
     for (const lado of [-1, 1]) {
-      el('a-box', { position: `${lado * 5.86} 1.5 0`, width: 0.12, height: 3.0, depth: 11.9, material: { src: texturaYeso(), color: '#f1e9d8', repeat: '4 1' } });
-      el('a-box', { position: `${lado * 5.795} 0.06 0`, width: 0.02, height: 0.12, depth: 11.9, color: '#3d3026' });
+      el('a-box', { position: `${lado * muro} 1.5 ${centro}`, width: 0.12, height: 3.0, depth: largo, material: { src: texturaYeso(), color: '#f1e9d8', repeat: '4 1' } });
+      el('a-box', { position: `${lado * (muro - 0.065)} 0.06 ${centro}`, width: 0.02, height: 0.12, depth: largo, color: '#3d3026' });
     }
     const porMuro = Math.ceil(obrasSala.length / 2);
     const columnas = Math.max(1, Math.ceil(porMuro / 2));
-    const paso = Math.min(1.0, 10.9 / columnas);
+    const paso = Math.min(1.0, (largo - 1) / columnas);
     const escala = Math.min(1, (paso - 0.12) / 0.7);
     const mitad = (columnas - 1) * paso / 2;
     const tamano = movil ? '320' : '480';
@@ -380,9 +382,9 @@
       const k = lado === -1 ? i : i - porMuro;
       const columna = Math.floor(k / 2);
       // Muro izquierdo: desde la entrada hacia el muro azul; derecho: de vuelta hacia la entrada.
-      const z = lado === -1 ? mitad - columna * paso : -mitad + columna * paso;
+      const z = centro + (lado === -1 ? mitad - columna * paso : -mitad + columna * paso);
       const y = k % 2 === 0 ? 2.33 : 1.15;
-      const g = el('a-entity', { position: `${lado * 5.79} ${y} ${z}`, rotation: `0 ${lado === -1 ? 90 : -90} 0`, scale: `${escala} ${escala} 1` });
+      const g = el('a-entity', { position: `${lado * (muro - 0.07)} ${y} ${z}`, rotation: `0 ${lado === -1 ? 90 : -90} 0`, scale: `${escala} ${escala} 1` });
       el('a-box', { position: '0 0 0.025', width: 0.7, height: 1.06, depth: 0.05, material: madera('#4a3526', '1 1') }, g);
       el('a-plane', { position: '0 0 0.052', width: 0.62, height: 0.98, material: { shader: 'flat', color: '#fbf9f4' } }, g);
       const foto = el('a-plane', { class: 'interactivo', position: '0 0.09 0.056', width: 0.54, height: 0.72,
@@ -717,7 +719,7 @@
     } else if (numero === 6) {
       for (const lado of [-1, 1]) {
         const x = lado * (lateral - 0.46);
-        for (const z of [-4.5, -2.45, -0.4]) {
+        for (const z of obrasSala.length ? [-4.5, -2.45] : [-4.5, -2.45, -0.4]) {
           caja(x, 1.63, z, 0.66, 2.95, 1.75, madera(mueble, '1 2'));
           for (const y of [0.55, 1.15, 1.75, 2.35]) {
             caja(x - lado * 0.15, y, z, 0.81, 0.06, 1.77, metal);
@@ -730,6 +732,7 @@
       caja(0, 0.88, -0.3, 2.48, 0.11, 1.17, metal);
       caja(0, 1.06, -0.3, 1.45, 0.26, 0.66, '#344956');
       muebleSolido(0, -0.3, 2.48, 1.17);
+      if (obrasSala.length) construirMurosRetratos({ muro: lateral - 0.06, centro: 2.5, largo: 7.4 });
     }
 
     fichas.forEach((ficha, indice) => {
@@ -738,7 +741,8 @@
       if (numero === 3) caja(x, 1.3, z - 0.1, 0.15, 2.55, 0.14, mueble);
       const panelAncho = numero === 3 ? 2.18 : 2.6;
       caja(x, 1.84, z - 0.04, panelAncho + 0.13, 1.53, 0.07, metal);
-      const textura = texturaPanel({ ...ficha, corto: 'Espacio reservado para contenidos autorizados.', color: metal }, indice);
+      const corto = obrasSala.length ? ficha.texto.split(': ')[0].split('. ')[0].replace(/\.$/, '') + '.' : 'Espacio reservado para contenidos autorizados.';
+      const textura = texturaPanel({ ...ficha, corto, color: metal }, indice);
       const panel = plano(x, 1.84, z, panelAncho, 1.43, { shader: 'flat', src: textura });
       panel.classList.add('interactivo');
       panel.dataset.tipo = 'estacion';
@@ -869,12 +873,13 @@
         foto.className = 'ficha-retrato';
         foto.src = base + o.retrato + '-480.webp';
         foto.width = 360; foto.height = 480;
-        foto.alt = o.nombre ? 'Retrato de ' + o.nombre : 'Retrato del autor de la obra';
+        const tipo = { obra: 'Imagen de la obra', portada: 'Portada de la obra', tarjeta: 'Tarjeta de la obra' }[o.tipoImagen];
+        foto.alt = tipo ? `${tipo} «${o.titulo}»` : (o.nombre ? 'Retrato de ' + o.nombre : 'Retrato del autor de la obra');
         ficha.querySelector('.ficha-cuerpo').prepend(foto);
       }
       titulo.textContent = o.nombre || o.titulo;
-      datos.replaceChildren(...[o.curso && 'Curso ' + o.curso, o.categoria].filter(Boolean).map(span));
-      texto.textContent = o.nombre ? o.titulo : '';
+      datos.replaceChildren(...[o.curso && 'Curso ' + o.curso, o.calendario && 'Calendario ' + o.calendario, o.categoria].filter(Boolean).map(span));
+      texto.textContent = o.nombre ? o.titulo + (o.provisional ? ' (título provisional)' : '') : '';
       const extra = document.createElement('div');
       extra.className = 'ficha-extra';
       if (o.resena) { const p = document.createElement('p'); p.textContent = o.resena; extra.append(p); }
