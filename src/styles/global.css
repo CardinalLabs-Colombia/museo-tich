@@ -200,7 +200,7 @@ a.vista-sala:hover .vista-accion { background: #e6c27c; }
 /* Avatar del anfitrión: imagen fija y, a pedido, el modelo 3D con model-viewer. */
 .avatar { position: relative; align-self: start; aspect-ratio: 4 / 5; background: var(--paper-2); outline: 1px solid var(--line); border: 6px solid var(--paper-3); }
 .avatar img, .avatar model-viewer { display: block; width: 100%; height: 100%; object-fit: cover; --poster-color: transparent; background: var(--paper-2); }
-.avatar-ver { position: absolute; left: 6px; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; background: rgba(251, 249, 244, 0.94); color: var(--ink); font-size: 0.875rem; font-weight: 700; }
+.avatar-ver { position: absolute; left: 6px; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 6px; white-space: nowrap; border: 0; background: rgba(251, 249, 244, 0.94); color: var(--ink); font-size: 0.875rem; font-weight: 700; }
 .avatar-ver:hover { background: var(--paper-3); }
 .avatar-ver .icono { width: 18px; height: 18px; flex: none; }
 .avatar-peso { font-weight: 500; color: var(--text-2); font-size: 0.75rem; }

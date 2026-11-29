@@ -214,9 +214,22 @@ archivo.
   al salir del recorrido o al cambiar de pestaña. Si el navegador bloquea el sonido, el botón queda
   como «Escuchar bienvenida».
 - **Conoce a tus anfitriones** (recepción): avatares 3D de J.L. Santoz y Sofía
-  (`public/anfitriones/*.glb`, 13 y 18 MB, tal como se recibieron). Se ve una imagen fija y el modelo
-  solo se descarga con «Ver en 3D». Los modelos no traen animaciones y están en pose de «T». Las
-  reseñas de trayectoria se agregarán cuando los anfitriones las aprueben.
+  (`public/anfitriones/*.glb`, 13 y 19 MB). Se ve una imagen fija y el modelo solo se descarga con
+  «Ver en 3D». Los modelos llegaron en pose de «T» y sin animaciones; `herramientas/animar_anfitriones.py`
+  les da una postura relajada y dos animaciones en bucle, generadas por cálculo:
+  - «Reposo»: respiración, miradas lentas y parpadeo.
+  - «Hablando»: boca, cejas y gestos de manos, mientras suena el saludo del anfitrión.
+
+  Con movimiento reducido, el avatar queda quieto. El script parte de los GLB originales, guardados
+  fuera del repositorio:
+
+  ```powershell
+  python herramientas/animar_anfitriones.py "..\Avatares originales\jl-santoz.glb" public/anfitriones/jl-santoz.glb --separacion 0.24 --semilla 7
+  python herramientas/animar_anfitriones.py "..\Avatares originales\sofia.glb" public/anfitriones/sofia.glb --separacion 0.17 --semilla 11
+  ```
+
+  Las imágenes fijas (`*.webp`, 480 × 600) son capturas del modelo en esa postura. Las reseñas de
+  trayectoria se agregarán cuando los anfitriones las aprueben.
 - **Entrada y bienvenida de cada sala** (`src/content/salas/*.md`), según la guía de ambientación de
   J.L. Santos. Toda la imagen de entrada del recorrido es clicable.
   - `bienvenida`: texto breve que se muestra bajo el título de la sala.

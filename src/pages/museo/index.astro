@@ -35,7 +35,7 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
         <article class="anfitrion" data-acento="dorado">
           <div class="avatar" data-glb={base + 'anfitriones/jl-santoz.glb'}>
             <img src={base + 'anfitriones/jl-santoz.webp'} width="480" height="600" loading="lazy" alt="Avatar 3D de J.L. Santoz, con gorra, gafas oscuras y chaqueta de cuero." />
-            <button class="avatar-ver" type="button" aria-label="Ver el avatar 3D de J.L. Santoz (13 MB)"><Icono nombre="cubo" /><span class="avatar-texto">Ver en </span>3D<span class="avatar-peso">13 MB</span></button>
+            <button class="avatar-ver" type="button" aria-label="Ver el avatar 3D de J.L. Santoz (13 MB)"><Icono nombre="cubo" /><span><span class="avatar-texto">Ver en </span>3D</span><span class="avatar-peso">13 MB</span></button>
           </div>
           <div>
             <h3>J.L. Santoz</h3>
@@ -48,7 +48,7 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
         <article class="anfitrion" data-acento="cielo">
           <div class="avatar" data-glb={base + 'anfitriones/sofia.glb'}>
             <img src={base + 'anfitriones/sofia.webp'} width="480" height="600" loading="lazy" alt="Avatar 3D de Sofía, con cabello rojizo, gafas y camiseta celeste." />
-            <button class="avatar-ver" type="button" aria-label="Ver el avatar 3D de Sofía (18 MB)"><Icono nombre="cubo" /><span class="avatar-texto">Ver en </span>3D<span class="avatar-peso">18 MB</span></button>
+            <button class="avatar-ver" type="button" aria-label="Ver el avatar 3D de Sofía (19 MB)"><Icono nombre="cubo" /><span><span class="avatar-texto">Ver en </span>3D</span><span class="avatar-peso">19 MB</span></button>
           </div>
           <div>
             <h3>Sofía</h3>
@@ -110,23 +110,33 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
   <script is:inline src={base + 'scripts/voz.js'}></script>
   <script is:inline src={base + 'scripts/anfitriones.js'}></script>
   <script>
-    // Avatares 3D: la imagen fija se ve de inmediato; el modelo (13–18 MB) y model-viewer solo se
-    // cargan cuando el visitante lo pide.
+    // Avatares 3D: la imagen fija se ve de inmediato; el modelo (13–19 MB) y model-viewer solo se
+    // cargan cuando el visitante lo pide. Los modelos traen dos animaciones en bucle
+    // (herramientas/animar_anfitriones.py): «Reposo» y «Hablando», que se usa mientras suena el
+    // saludo del anfitrión. Con movimiento reducido, el avatar queda quieto en su postura relajada.
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (const avatar of document.querySelectorAll<HTMLElement>('.avatar')) {
       const boton = avatar.querySelector('button');
+      const saludo = avatar.closest('.anfitrion')?.querySelector('.escuchar');
       boton?.addEventListener('click', async () => {
         boton.disabled = true;
         await import('@google/model-viewer');
         const imagen = avatar.querySelector('img');
         const visor = document.createElement('model-viewer');
+        const animacion = () => (saludo?.getAttribute('aria-pressed') === 'true' ? 'Hablando' : 'Reposo');
         for (const [k, v] of Object.entries({
           src: avatar.dataset.glb ?? '', poster: imagen?.getAttribute('src') ?? '', alt: imagen?.alt ?? '',
           'camera-controls': '', 'touch-action': 'pan-y', 'camera-target': '0m 1.47m 0m', 'camera-orbit': '0deg 86deg 1.75m',
           'min-camera-orbit': 'auto auto 0.6m', 'max-camera-orbit': 'auto auto 4m', 'field-of-view': '30deg',
           'environment-image': 'neutral', exposure: '1.05', 'interaction-prompt': 'none',
+          ...(reducido ? {} : { autoplay: '', 'animation-name': animacion(), 'animation-crossfade-duration': '400' }),
         })) visor.setAttribute(k, v);
         imagen?.replaceWith(visor);
         boton.remove();
+        if (saludo && !reducido) {
+          new MutationObserver(() => visor.setAttribute('animation-name', animacion()))
+            .observe(saludo, { attributes: true, attributeFilter: ['aria-pressed'] });
+        }
       });
     }
   </script>

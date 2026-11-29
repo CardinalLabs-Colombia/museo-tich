@@ -263,3 +263,34 @@ Se verificó en el navegador integrado:
 - La Cápsula no muestra el botón, porque no tiene audio.
 
 Sin verificar: Safari en iPhone y Android real.
+
+## Anfitriones con postura natural y animación (29 de noviembre de 2026)
+
+Los avatares de J.L. Santoz y Sofía (Avaturn: esqueleto tipo Mixamo y 51 gestos faciales ARKit)
+llegaron en pose de «T» y sin animaciones. `herramientas/animar_anfitriones.py` (Python con numpy) les
+da una postura relajada:
+
+- Baja los brazos, separados del cuerpo 0,24 en J.L. por la chaqueta y 0,17 en Sofía.
+- Dobla los codos 16° y curva levemente los dedos.
+
+También añade dos animaciones de 8 s en bucle, calculadas sin capturas de movimiento de terceros:
+
+- «Reposo»: respiración en la columna y los hombros, balanceo leve, miradas lentas, cuatro parpadeos
+  y una sonrisa suave.
+- «Hablando»: lo mismo, más sílabas de mandíbula y labios, cejas, asentimientos y gestos de
+  antebrazo.
+
+En la recepción, el modelo reproduce «Reposo». Mientras el botón «Escuchar» de ese anfitrión está
+activo, pasa a «Hablando» con una transición de 400 ms. Con `prefers-reduced-motion` no se anima.
+
+Las mallas, texturas y materiales no cambian: cada archivo crece unos 250 KB. Se rehicieron las
+imágenes fijas con la nueva postura. El botón «Ver en 3D» ya no parte su texto en dos líneas.
+
+Verificación en el navegador integrado:
+
+- Los dos modelos cargan con sus animaciones.
+- J.L. pasa de «Reposo» a «Hablando» al pulsar «Escuchar a J.L.» y vuelve al terminar el audio.
+- En primer plano se ven el parpadeo y el movimiento de boca.
+- Recepción sin desbordes a 1440, 1024, 768 y 390 px, con botones de 44 px.
+
+Sin verificar: rendimiento de la animación en un celular de gama media real.
