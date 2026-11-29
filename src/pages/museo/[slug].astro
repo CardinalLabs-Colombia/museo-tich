@@ -78,7 +78,7 @@ const PILARES = [
           {bienvenida && (
             <figure class="bienvenida-audio">
               <figcaption><Icono nombre="reproducir" />Bienvenida a la sala, por J.L. Santoz</figcaption>
-              <audio controls preload="none" src={bienvenida}>Tu navegador no puede reproducir el audio de bienvenida.</audio>
+              <audio id="bienvenida-audio" controls preload="none" src={bienvenida}>Tu navegador no puede reproducir el audio de bienvenida.</audio>
             </figure>
           )}
         </div>
@@ -117,12 +117,13 @@ const PILARES = [
             <button type="button" data-mover="izquierda"><Icono nombre="flecha-izquierda" />Izquierda</button>
             <button type="button" data-mover="derecha"><Icono nombre="flecha-derecha" />Derecha</button>
             <button type="button" data-mover="reiniciar"><Icono nombre="reiniciar" />Volver a la entrada</button>
+            {bienvenida && <button type="button" class="boton-bienvenida" data-mover="bienvenida" data-sonando="false"><Icono nombre="pausa" clase="icono-pausa" /><Icono nombre="reproducir" clase="icono-reproducir" /><span>Escuchar bienvenida</span></button>}
             <button type="button" class="separa" data-mover="pantalla"><Icono nombre="pantalla" /><span>Pantalla completa</span></button>
             <button type="button" data-mover="cerrar"><Icono nombre="cerrar" />Salir</button>
           </div>
         </div>
         <p class="recorrido-estado" id="recorrido-estado" role="status"></p>
-        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.</p>
+        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.{bienvenida && ' Al entrar suena la bienvenida de J.L. Santoz; puedes pausarla desde los controles.'}</p>
         <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
           <div class="ficha-cuerpo">
             <h2 id="ficha-titulo"></h2>

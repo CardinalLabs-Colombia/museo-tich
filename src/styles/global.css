@@ -264,7 +264,7 @@ a.vista-sala:hover .vista-accion { background: #e6c27c; }
   .cabecera-sala .split > .sala-portada { grid-column: 1 / -1; }
   .sala-portada-cuadrada { justify-self: start; width: min(60%, 260px); }
 }
-/* Bienvenida de la sala: reproductor nativo con reproducir, pausa y avance. Nunca se reproduce sola. */
+/* Bienvenida de la sala: reproductor nativo con reproducir, pausa y avance. Suena al entrar a la sala 3D (clic del visitante), nunca al cargar la página. */
 .bienvenida-audio { margin: 28px 0 0; max-width: 34em; }
 .bienvenida-audio figcaption { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.9375rem; font-weight: 700; color: var(--ink); }
 .bienvenida-audio .icono { width: 18px; height: 18px; color: var(--gold-ink); }
@@ -298,6 +298,10 @@ a.vista-sala:hover .vista-accion { background: #e6c27c; }
 .controles button:hover { border-color: var(--gold); background: rgba(244, 239, 228, 0.06); }
 .controles button:active { transform: scale(0.97); }
 .controles .separa { margin-left: auto; }
+/* Bienvenida sonora: el ícono cambia entre reproducir y pausar según el estado del audio. */
+.boton-bienvenida .icono-pausa, .boton-bienvenida[data-sonando='true'] .icono-reproducir { display: none; }
+.boton-bienvenida[data-sonando='true'] .icono-pausa { display: block; }
+.boton-bienvenida[data-sonando='true'] { border-color: var(--gold); }
 .recorrido-estado { margin: 14px 0 0; font-size: 0.9375rem; color: var(--text-2); min-height: 1.5em; }
 .recorrido-ayuda { margin: 6px 0 0; max-width: 62em; font-size: 0.9375rem; color: var(--text-2); }
 

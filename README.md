@@ -209,7 +209,10 @@ archivo.
   «Letras en Movimiento».
 - **Bienvenida de la Sala 01** (`public/recursos/audio/bienvenida-sala01.mp3`): grabación editada por
   J.L. Santos, recomprimida a 96 kbps. Se escucha con el reproductor del navegador, con
-  reproducción, pausa y avance, y nunca arranca sola.
+  reproducción, pausa y avance. Empieza a sonar cuando el visitante entra a la sala 3D, porque esa
+  acción es su clic, y nunca al cargar la página. Se pausa con «Pausar bienvenida» en los controles,
+  al salir del recorrido o al cambiar de pestaña. Si el navegador bloquea el sonido, el botón queda
+  como «Escuchar bienvenida».
 - **Conoce a tus anfitriones** (recepción): avatares 3D de J.L. Santoz y Sofía
   (`public/anfitriones/*.glb`, 13 y 18 MB, tal como se recibieron). Se ve una imagen fija y el modelo
   solo se descarga con «Ver en 3D». Los modelos no traen animaciones y están en pose de «T». Las

@@ -240,3 +240,26 @@ caracteres o menos.
 Verificación en el navegador integrado: recepción, Sala 01, Revista y Cápsula sin desbordes a 1440,
 1024, 768 y 390 px, y con todos sus controles de 44 px o más. La imagen de la Cápsula abre la sala 3D
 con un clic y con Enter desde el botón; «Salir» devuelve el foco al botón. Sin errores en la consola.
+
+## Bienvenida sonora dentro de la sala 3D (29 de noviembre de 2026)
+
+A pedido del equipo, la bienvenida de J.L. Santoz en la Sala 01 empieza a sonar cuando el visitante
+entra al recorrido, sea con «Entrar a la sala», con un clic en la imagen o desde la imagen de la
+recepción. Nunca suena al cargar la página.
+
+- Usa el mismo reproductor de la cabecera, así que no hay dos audios.
+- Los controles del recorrido tienen el botón «Pausar bienvenida» / «Escuchar bienvenida».
+- Se pausa al salir del recorrido y al cambiar de pestaña, por ejemplo al abrir una obra. Al volver
+  a entrar sigue desde donde iba.
+- `play()` se llama dentro del clic y antes de cualquier espera, como exige Safari en iPhone. Si el
+  navegador lo bloquea, el botón queda como «Escuchar bienvenida».
+
+Se verificó en el navegador integrado:
+
+- El audio suena al entrar y también al llegar desde la recepción con `#recorrido`.
+- Pausar, reanudar, salir y volver a entrar funcionan. La pausa al ocultar la pestaña se probó
+  simulando el evento.
+- Los ocho controles miden 44 px y no hay desbordes a 1440, 1024, 768 ni 390 px.
+- La Cápsula no muestra el botón, porque no tiene audio.
+
+Sin verificar: Safari en iPhone y Android real.

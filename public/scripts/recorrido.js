@@ -16,6 +16,11 @@
   const controles = document.querySelector('#controles');
   const estado = document.querySelector('#recorrido-estado');
   const ficha = document.querySelector('#ficha');
+  // Bienvenida de la sala (Sala 01): suena al entrar al recorrido, porque el visitante lo pidió con su
+  // clic, y nunca al cargar la página. Usa el mismo reproductor de la cabecera; se pausa desde los
+  // controles, al salir del recorrido o al cambiar de pestaña (por ejemplo, al abrir una obra).
+  const voz = document.querySelector('#bienvenida-audio');
+  const botonVoz = controles.querySelector('[data-mover="bienvenida"]');
   const base = entrar.dataset.base;
   const kiosco = new URLSearchParams(location.search).has('kiosco');
   const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -417,7 +422,8 @@
   function activarInteraccion() {
     escena.addEventListener('click', alTocar);
     escena.addEventListener('loaded', () => {
-      estado.textContent = 'Sala lista. Arrastra para mirar y toca el piso para caminar.';
+      estado.textContent = 'Sala lista. Arrastra para mirar y toca el piso para caminar.'
+        + (voz && !voz.paused ? ' Suena la bienvenida: puedes pausarla en los controles.' : '');
       document.documentElement.dataset.recorrido = 'listo';
       if (!kiosco) contenedor.focus({ preventScroll: true });
       const lienzo3d = escena.canvas;
@@ -929,8 +935,27 @@
     return aframeCargado;
   }
 
+  /* ——— Bienvenida sonora ——— */
+  function sonarBienvenida() {
+    // Se llama dentro del clic del visitante, antes de cualquier espera, para que los navegadores
+    // (también Safari en iPhone) permitan el sonido. Si lo bloquean, queda «Escuchar bienvenida».
+    if (!voz || voz.ended || !voz.paused) return;
+    voz.play().catch(() => {});
+  }
+  function rotularVoz() {
+    if (!botonVoz) return;
+    const sonando = !voz.paused && !voz.ended;
+    botonVoz.dataset.sonando = String(sonando);
+    botonVoz.querySelector('span').textContent = sonando ? 'Pausar bienvenida' : 'Escuchar bienvenida';
+  }
+  if (voz) {
+    for (const evento of ['play', 'pause', 'ended']) voz.addEventListener(evento, rotularVoz);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) voz.pause(); });
+  }
+
   async function iniciar() {
     mostrar(true);
+    sonarBienvenida();
     if (escena) { escena.play(); contenedor.focus({ preventScroll: true }); return; }
     if (cargando) return;
     try {
@@ -938,6 +963,7 @@
       if (!window.WebGLRenderingContext || !(prueba.getContext('webgl2') || prueba.getContext('webgl'))) throw new Error('sin webgl');
     } catch {
       mostrar(false);
+      voz?.pause();
       estado.textContent = 'Este dispositivo no puede mostrar la sala 3D. Los textos de la sala están a continuación.';
       return;
     }
@@ -956,6 +982,7 @@
       camara = null;
       obstaculos.length = 0;
       mostrar(false);
+      voz?.pause();
       estado.textContent = 'No se pudo iniciar la sala 3D. Puedes intentarlo de nuevo o consultar las fichas.';
     } finally {
       cargando = false;
@@ -966,6 +993,7 @@
     teclas.clear();
     cancelAnimationFrame(animacion);
     escena?.pause();
+    voz?.pause();
     mostrar(false);
     estado.textContent = '';
     entrar.focus();
@@ -979,6 +1007,11 @@
     if (!boton) return;
     const accion = boton.dataset.mover;
     if (accion === 'cerrar') return salir();
+    if (accion === 'bienvenida') {
+      if (voz.paused || voz.ended) voz.play().catch(() => { estado.textContent = 'El navegador no permitió reproducir la bienvenida.'; });
+      else voz.pause();
+      return;
+    }
     if (accion === 'pantalla') {
       if (document.fullscreenElement) document.exitFullscreen();
       else marco.requestFullscreen?.().catch(() => { estado.textContent = 'La pantalla completa no está disponible en este navegador.'; });
