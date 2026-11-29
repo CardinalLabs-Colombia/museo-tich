@@ -359,3 +359,47 @@ para separar grupos de obras.
 - La caminata por toque con el panel visible: el panel del navegador estaba oculto y no corrían
   los cuadros de animación.
 - La fluidez en celulares reales de gama media.
+
+## Cápsula del Tiempo en cuatro espacios y con música (29 de noviembre de 2026)
+
+La Cápsula era un archivo rectangular de 11 × 13 m. Ahora es un recorrido de unos 18 × 40 m bajo el
+cielo nocturno, con el lenguaje de la guía de J.L. Santos: paredes claras, luz suave, módulos
+redondeados y nichos.
+
+- **Antecámara circular (radio de 6 m):** cápsula plateada con aros dorados y anillo de luz, óculo
+  abierto a las estrellas, cita de J.L. Santos y tres estaciones de consulta con textos nuevos.
+- **Galería abovedada (7 × 15,5 m):** bóveda rebajada con nervios de luz, líneas de luz en el piso y
+  cinco nichos semicirculares de color pastel, con tres retratos cada uno.
+- **Archivo de memoria (8 × 7,4 m):** madera, estanterías con cajas, mesa de consulta con lámparas y
+  las 4 tarjetas.
+- **Observatorio (radio de 6 m):** cúpula de vidrio con meridianos, ventanal al lago, piso de terrazo
+  oscuro con lascas claras, globo de alambre que gira (se queda quieto con movimiento reducido) y
+  las 9 obras de Calendario A.
+
+**Piezas comunes y navegación:**
+- Se separó `museo-base.js` de la Sala 01: texturas, muros, cuadros, fusión de mallas y entorno
+  reflejado.
+- La navegación admite zonas circulares.
+- Las rutas rodean los muebles por una o dos esquinas. Comprobado: de la entrada a la galería
+  rodea la cápsula; al archivo, rodea la mesa; en el observatorio, rodea el globo.
+
+**Música:** composición ambiental original de 96 s en bucle, a 80 pulsos por minuto
+(`herramientas/musica_capsula.py`, solo numpy y ffmpeg).
+- Lleva colchón de sintetizador que se abre y se cierra, bajo, arpegio con eco de lado a lado,
+  campanas de frecuencia modulada y soplos de aire.
+- Reverberación y ecos son circulares, para que el final empalme con el comienzo.
+- Nivel de fondo: −21,5 LUFS, con picos de −10 dBFS.
+- Suena con Web Audio desde el clic de entrada, con «Pausar música» en los controles.
+
+**Verificación en el navegador integrado:**
+- Las 28 obras y las estaciones abren su ficha.
+- «Ir a» tiene los cuatro espacios.
+- La música arranca al entrar, se pausa, se reanuda y se detiene al salir.
+- La escena tiene 187 mallas visibles tras la fusión.
+- La Sala 01 sigue igual tras separar las piezas comunes: 270 mallas y 38 obras.
+- Se rehízo la vista de entrada (`sala06-vista*.webp`).
+
+**Sin verificar:**
+- Cómo suena la música: la evalué por espectrograma y niveles, no la escuché. Conviene que alguien
+  del colegio la apruebe.
+- La fluidez en celulares reales.

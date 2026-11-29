@@ -14,7 +14,8 @@ produce una carpeta `dist/` que cualquier servidor estático puede publicar tal 
   espacios conectados: vestíbulo, galería central con nichos, sala de creaciones visuales, sala
   audiovisual y patio de lectura. Tiene los tres pasos del Plan Lector y un retrato enmarcado por
   cada obra de estudiante, que abre su ficha con el enlace a la obra.
-- **Cápsula del Tiempo** (`/museo/capsula-del-tiempo-2026/`): 28 obras en galería y en su archivo 3D.
+- **Cápsula del Tiempo** (`/museo/capsula-del-tiempo-2026/`): 28 obras en galería y en un recorrido 3D
+  de cuatro espacios. Al entrar suena una música de fondo original, que se puede pausar.
 - **Salas 02 a 05**: ambientes 3D visitables con "Exposición en preparación" y su portada.
 - **Créditos y licencias** (`/creditos/`) y página de error 404.
 
@@ -267,3 +268,31 @@ archivo.
     aprobación de Dirección; la Cápsula lo tiene preparado como comentario.
   - `edicion`: enlace a la edición autorizada de la revista. Muestra «Leer la revista» junto a la
     portada.
+
+## La Cápsula del Tiempo en 3D y su música
+
+`public/scripts/sala06.js` construye cuatro espacios sobre las piezas comunes de
+`public/scripts/museo-base.js`, que también usa la Sala 01. Sigue la guía de J.L. Santos: paredes
+claras, luz suave, módulos redondeados y obras agrupadas en nichos.
+
+- **Antecámara circular:** la cápsula metálica sobre su pedestal con anillos de luz, un óculo al
+  cielo nocturno, la cita «Esto somos hoy» y las tres estaciones de consulta.
+- **Galería abovedada:** nervios de luz y cinco nichos curvos con los 15 retratos.
+- **Archivo de memoria:** estanterías, mesa de consulta y las 4 tarjetas.
+- **Observatorio de Calendario A:** cúpula de vidrio, piso estrellado, un globo de luz que gira y
+  las 9 obras con sus portadas.
+
+Las obras se reparten solas según su tipo de imagen y su calendario en
+`src/data/obras-capsula.json`. La navegación admite zonas circulares, y las rutas rodean los
+muebles por sus esquinas.
+
+**Música de fondo** (`public/recursos/audio/capsula-ambiente.mp3`, 96 s en bucle, 1,3 MB): es una
+composición ambiental original, calculada con numpy, sin grabaciones ni muestras de terceros.
+
+```powershell
+python herramientas/musica_capsula.py public/recursos/audio/capsula-ambiente.mp3
+```
+
+- Empieza con el clic de entrada al recorrido y sube en 2,5 s.
+- Se reproduce con Web Audio, para que el bucle empalme sin silencio.
+- Se pausa con «Pausar música», al salir o al cambiar de pestaña.

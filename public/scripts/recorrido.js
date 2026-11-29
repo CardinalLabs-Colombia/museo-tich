@@ -7,8 +7,9 @@
   if (!entrar) return;
   const ambiente = JSON.parse(entrar.closest('[data-ambiente]').dataset.ambiente);
   const planLector = ambiente.numero === 1;
-  // La Sala 01 es un museo de cinco espacios (scripts/sala01.js); las demás, una sala rectangular.
-  const planta = planLector ? window.TichSala01 : null;
+  // La Sala 01 y la Cápsula tienen planta de varios espacios (scripts/sala01.js y sala06.js, sobre
+  // museo-base.js); las demás salas son un solo ambiente rectangular.
+  const planta = window.TichPlantas?.[ambiente.numero] ?? null;
   // Obras autorizadas de la Sala 01, ya validadas en el build: un cuadro con retrato por obra.
   const obrasSala = ambiente.obras ?? [];
   const obstaculos = [];
@@ -321,7 +322,7 @@
     escena = contenedor.querySelector('a-scene');
     camara = escena.querySelector('#visitante');
     levantarPaisaje(ambiente.numero);
-    if (planta) planta.construir({ el, sombra, lienzo, azar, SERIF, SANS, COLOR, PILARES, texturaPanel, texturaTitulo, texturaCartelaObra, obras: obrasSala, base, movil, obstaculos });
+    if (planta) planta.construir({ el, sombra, lienzo, azar, SERIF, SANS, COLOR, PILARES, texturaPanel, texturaTitulo, texturaCartelaObra, obras: obrasSala, base, movil, reducido, obstaculos, ambiente });
     else construirAmbiente();
     activarInteraccion();
   }
@@ -362,8 +363,9 @@
     escena.addEventListener('click', alTocar);
     escena.addEventListener('loaded', () => {
       estado.textContent = 'Sala lista. Arrastra para mirar y toca el piso para caminar.'
-        + (voz && !voz.paused ? ' Suena la bienvenida: puedes pausarla en los controles.' : '');
-      if (planta) { planta.entorno(escena, lienzo); planta.fusionar(escena); }
+        + (voz && !voz.paused ? ' Suena la bienvenida: puedes pausarla en los controles.' : '')
+        + (musica?.sonando ? ' Suena la música de la cápsula: puedes pausarla en los controles.' : '');
+      if (planta) { window.TichMuseo.entorno(escena, lienzo, planta.cielo, planta.reflejo); window.TichMuseo.fusionar(escena); }
       document.documentElement.dataset.recorrido = 'listo';
       if (!kiosco) contenedor.focus({ preventScroll: true });
       const lienzo3d = escena.canvas;
@@ -474,8 +476,9 @@
     }
 
     if (nocturno) {
+      const lago = planta?.lago ?? { x: 0, z: -16, ancho: 26, fondo: 17 };
       el('a-plane', {
-        position: '0 -0.15 -16', rotation: '-90 0 0', width: 26, height: 17,
+        position: `${lago.x} -0.15 ${lago.z}`, rotation: '-90 0 0', width: lago.ancho, height: lago.fondo,
         material: { color: '#4a6c86', roughness: 0.27, metalness: 0.21 },
       });
       el('a-sphere', { position: '15 12 -45', radius: 2, material: { shader: 'flat', color: '#f6e2ac' } });
@@ -483,15 +486,9 @@
       el('a-sphere', { position: '8 4.2 -54', radius: 2.5, material: { shader: 'flat', color: '#ffe1a3' } });
     }
 
-    if (numero === 1) {
-      // Árboles alrededor del edificio de la Sala 01, fuera de su planta (x −16…16, z −18…13).
-      for (let i = 0; i < 18; i++) {
-        const a = i / 18 * Math.PI * 2 + 0.2;
-        arbol(Math.sin(a) * (22 + (i * 7 % 5)), -2.5 + Math.cos(a) * (21 + (i * 5 % 4)), 1.2 + (i * 11 % 6) * 0.2, paleta.arbol, alturaSuelo);
-      }
-      for (const [x, z, e] of [[-11, -11, 1.5], [11, -12.5, 1.4], [-10.5, -16.5, 1.3], [10.8, -17, 1.6], [-9.4, 9, 1.2], [9.6, 11, 1.3], [-9.8, 12.6, 1.1], [9.2, 8, 1.1]]) {
-        arbol(x, z, e, paleta.arbol, alturaSuelo);
-      }
+    if (planta?.arboles) {
+      // Árboles alrededor del edificio, fuera de su planta.
+      for (const [x, z, e] of planta.arboles) arbol(x, z, e, paleta.arbol, alturaSuelo);
     } else if (!terraza) {
       for (let i = 0; i < 16; i++) {
         const lado = i % 2 ? 1 : -1;
@@ -707,7 +704,8 @@
 
   /* ——— Movimiento ——— */
   let arrastre = null;
-  const dentro = (r, p) => p.x >= r.x[0] && p.x <= r.x[1] && p.z >= r.z[0] && p.z <= r.z[1];
+  // Zonas rectangulares ({ x, z }) o circulares ({ cx, cz, r }).
+  const dentro = (r, p) => (r.r ? Math.hypot(p.x - r.cx, p.z - r.cz) <= r.r : p.x >= r.x[0] && p.x <= r.x[1] && p.z >= r.z[0] && p.z <= r.z[1]);
   const libre = (p) => !obstaculos.some((o) => Math.abs(o.x - p.x) < o.ancho && Math.abs(o.z - p.z) < o.fondo);
   const distancia = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
   function transitable(p) {
@@ -720,7 +718,9 @@
     if (transitable(p)) return { x: p.x, z: p.z };
     let mejor = null;
     for (const r of Object.values(planta.zonas)) {
-      const q = { x: Math.max(r.x[0], Math.min(r.x[1], p.x)), z: Math.max(r.z[0], Math.min(r.z[1], p.z)) };
+      const d = r.r ? Math.hypot(p.x - r.cx, p.z - r.cz) || 1 : 0;
+      const q = r.r ? { x: r.cx + (p.x - r.cx) * r.r / d, z: r.cz + (p.z - r.cz) * r.r / d }
+        : { x: Math.max(r.x[0], Math.min(r.x[1], p.x)), z: Math.max(r.z[0], Math.min(r.z[1], p.z)) };
       if (!mejor || distancia(p, q) < distancia(p, mejor)) mejor = q;
     }
     return mejor;
@@ -735,6 +735,35 @@
       seguro = p;
     }
     return seguro;
+  }
+  // Primer mueble que corta el tramo, si lo hay.
+  function obstaculoEn(origen, destino) {
+    const pasos = Math.max(1, Math.ceil(distancia(origen, destino) / 0.2));
+    for (let paso = 1; paso <= pasos; paso++) {
+      const p = { x: origen.x + (destino.x - origen.x) * paso / pasos, z: origen.z + (destino.z - origen.z) * paso / pasos };
+      const o = obstaculos.find((b) => Math.abs(b.x - p.x) < b.ancho && Math.abs(b.z - p.z) < b.fondo);
+      if (o) return o;
+      if (!transitable(p)) return null;
+    }
+    return null;
+  }
+  // Rodea un mueble por una o dos de sus esquinas (la ruta más corta que quede libre).
+  function rodeo(origen, destino) {
+    const o = obstaculoEn(origen, destino);
+    if (!o) return null;
+    const esquinas = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => ({ x: o.x + a * (o.ancho + 0.25), z: o.z + b * (o.fondo + 0.25) }))
+      .filter((c) => transitable(c) && libre(c));
+    const libreEntre = (a, b) => distancia(destinoSeguro(a, b), b) < 0.01;
+    let mejor = null;
+    const probar = (camino) => {
+      const puntos = [origen, ...camino, destino];
+      for (let i = 1; i < puntos.length; i++) if (!libreEntre(puntos[i - 1], puntos[i])) return;
+      const largo = puntos.slice(1).reduce((s, q, i) => s + distancia(puntos[i], q), 0);
+      if (!mejor || largo < mejor.largo) mejor = { camino, largo };
+    };
+    for (const c of esquinas) probar([c]);
+    if (!mejor) for (const c1 of esquinas) for (const c2 of esquinas) if (c1 !== c2) probar([c1, c2]);
+    return mejor?.camino ?? null;
   }
   // Paso de botones y teclado: si un muro corta el camino, se desliza a lo largo de él.
   function pasoRecto(origen, destino) {
@@ -784,8 +813,14 @@
     cancelAnimationFrame(animacion);
     const puntos = [{ x: pos.x, z: pos.z }];
     for (const q of recto ? [pasoRecto(puntos[0], destino)] : ruta(puntos[0], cercano(destino))) {
-      const previo = puntos[puntos.length - 1];
-      const s = destinoSeguro(previo, q);
+      let previo = puntos[puntos.length - 1];
+      let s = destinoSeguro(previo, q);
+      const desvio = !recto && distancia(s, q) > 0.01 ? rodeo(previo, q) : null;
+      if (desvio) {
+        puntos.push(...desvio);
+        previo = puntos[puntos.length - 1];
+        s = destinoSeguro(previo, q);
+      }
       if (distancia(previo, s) > 0.01) puntos.push(s);
       if (distancia(s, q) > 0.01) break;
     }
@@ -1007,9 +1042,65 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) voz.pause(); });
   }
 
+  /* ——— Música de fondo (Cápsula del Tiempo) ———
+     Composición original en bucle (herramientas/musica_capsula.py). Se reproduce con Web Audio para
+     que el bucle empalme sin silencio; empieza con el clic de entrada, sube despacio y se pausa con
+     el botón «Pausar música», al salir del recorrido o al cambiar de pestaña. */
+  const botonMusica = controles.querySelector('[data-mover="musica"]');
+  const musica = botonMusica ? { url: botonMusica.dataset.musica, ctx: null, buffer: null, fuente: null, ganancia: null, carga: null, sonando: false } : null;
+  function rotularMusica() {
+    botonMusica.dataset.sonando = String(musica.sonando);
+    botonMusica.querySelector('span').textContent = musica.sonando ? 'Pausar música' : 'Escuchar música';
+  }
+  function sonarMusica() {
+    if (!musica) return;
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return;
+    musica.ctx ??= new Contexto();
+    // resume() va dentro del clic, antes de cualquier espera, para que el navegador lo permita.
+    const reanudar = musica.ctx.resume();
+    musica.sonando = true;
+    rotularMusica();
+    musica.carga ??= fetch(musica.url)
+      .then((r) => { if (!r.ok) throw new Error('sin música'); return r.arrayBuffer(); })
+      .then((datos) => new Promise((ok, mal) => musica.ctx.decodeAudioData(datos, ok, mal)))
+      .then((buffer) => { musica.buffer = buffer; });
+    Promise.all([reanudar, musica.carga]).then(() => {
+      if (!musica.sonando) return;
+      if (!musica.ganancia) { musica.ganancia = musica.ctx.createGain(); musica.ganancia.gain.value = 0.0001; musica.ganancia.connect(musica.ctx.destination); }
+      if (!musica.fuente) {
+        musica.fuente = musica.ctx.createBufferSource();
+        musica.fuente.buffer = musica.buffer;
+        musica.fuente.loop = true;
+        musica.fuente.connect(musica.ganancia);
+        musica.fuente.start();
+      }
+      const t = musica.ctx.currentTime, g = musica.ganancia.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(Math.max(0.0001, g.value), t);
+      g.exponentialRampToValueAtTime(0.65, t + 2.5);
+    }).catch(() => { musica.sonando = false; rotularMusica(); });
+    // Si el navegador no dejó arrancar el audio (sin clic, por ejemplo en modo kiosco), el botón
+    // queda como «Escuchar música».
+    setTimeout(() => { if (musica.ctx.state !== 'running') { musica.sonando = false; rotularMusica(); } }, 1200);
+  }
+  function pausarMusica() {
+    if (!musica?.ctx || !musica.sonando) return;
+    musica.sonando = false;
+    rotularMusica();
+    if (musica.ganancia) {
+      const t = musica.ctx.currentTime;
+      musica.ganancia.gain.cancelScheduledValues(t);
+      musica.ganancia.gain.setTargetAtTime(0.0001, t, 0.12);
+    }
+    setTimeout(() => { if (!musica.sonando) musica.ctx.suspend(); }, 600);
+  }
+  if (musica) document.addEventListener('visibilitychange', () => { if (document.hidden) pausarMusica(); });
+
   async function iniciar() {
     mostrar(true);
     sonarBienvenida();
+    sonarMusica();
     if (escena) { escena.play(); contenedor.focus({ preventScroll: true }); return; }
     if (cargando) return;
     try {
@@ -1018,6 +1109,7 @@
     } catch {
       mostrar(false);
       voz?.pause();
+      pausarMusica();
       estado.textContent = 'Este dispositivo no puede mostrar la sala 3D. Los textos de la sala están a continuación.';
       return;
     }
@@ -1037,6 +1129,7 @@
       obstaculos.length = 0;
       mostrar(false);
       voz?.pause();
+      pausarMusica();
       estado.textContent = 'No se pudo iniciar la sala 3D. Puedes intentarlo de nuevo o consultar las fichas.';
     } finally {
       cargando = false;
@@ -1048,6 +1141,7 @@
     cancelAnimationFrame(animacion);
     escena?.pause();
     voz?.pause();
+    pausarMusica();
     mostrar(false);
     estado.textContent = '';
     entrar.focus();
@@ -1061,6 +1155,10 @@
     if (!boton) return;
     const accion = boton.dataset.mover;
     if (accion === 'cerrar') return salir();
+    if (accion === 'musica') {
+      if (musica.sonando) pausarMusica(); else sonarMusica();
+      return;
+    }
     if (accion === 'bienvenida') {
       if (voz.paused || voz.ended) voz.play().catch(() => { estado.textContent = 'El navegador no permitió reproducir la bienvenida.'; });
       else voz.pause();

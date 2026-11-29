@@ -42,6 +42,10 @@ const imagenAlt = (o) => ({ obra: `Imagen de la obra «${o.titulo}»`, portada: 
 const portada = base + 'recursos/portadas/sala' + num(d.numero);
 const portadaCuadrada = d.numero === 2;
 const bienvenida = d.numero === 1 ? base + 'recursos/audio/bienvenida-sala01.mp3' : null;
+// Música de fondo original de la Cápsula (herramientas/musica_capsula.py): suena al entrar al recorrido.
+const musica = d.numero === 6 ? base + 'recursos/audio/capsula-ambiente.mp3' : null;
+// Salas con planta de varios espacios: piezas comunes y la planta de cada una.
+const PLANTAS = { 1: 'sala01.js', 6: 'sala06.js' };
 const url = new URL(base + 'museo/' + d.slug + '/', Astro.site).href;
 const jsonld = JSON.stringify({
   '@context': 'https://schema.org',
@@ -123,12 +127,13 @@ const PILARES = [
             <button type="button" data-mover="derecha"><Icono nombre="flecha-derecha" />Derecha</button>
             <button type="button" data-mover="reiniciar"><Icono nombre="reiniciar" />Volver a la entrada</button>
             {bienvenida && <button type="button" class="boton-bienvenida" data-mover="bienvenida" data-sonando="false"><Icono nombre="pausa" clase="icono-pausa" /><Icono nombre="reproducir" clase="icono-reproducir" /><span>Escuchar bienvenida</span></button>}
+            {musica && <button type="button" class="boton-bienvenida" data-mover="musica" data-musica={musica} data-sonando="false"><Icono nombre="pausa" clase="icono-pausa" /><Icono nombre="reproducir" clase="icono-reproducir" /><span>Escuchar música</span></button>}
             <button type="button" class="separa" data-mover="pantalla"><Icono nombre="pantalla" /><span>Pantalla completa</span></button>
             <button type="button" data-mover="cerrar"><Icono nombre="cerrar" />Salir</button>
           </div>
         </div>
         <p class="recorrido-estado" id="recorrido-estado" role="status"></p>
-        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.{ambiente.espacios && ' Con «Ir a» caminas directo a cada uno de los cinco espacios.'}{bienvenida && ' Al entrar suena la bienvenida de J.L. Santoz; puedes pausarla desde los controles.'}</p>
+        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.{ambiente.espacios && ` Con «Ir a» caminas directo a cada uno de los ${ambiente.espacios.length === 5 ? 'cinco' : 'cuatro'} espacios.`}{bienvenida && ' Al entrar suena la bienvenida de J.L. Santoz; puedes pausarla desde los controles.'}{musica && ' Al entrar suena una música de fondo original; puedes pausarla desde los controles.'}</p>
         <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
           <div class="ficha-cuerpo">
             <h2 id="ficha-titulo"></h2>
@@ -225,6 +230,7 @@ const PILARES = [
         : <a class="enlace" href={base + 'museo/'}>Recepción<Icono nombre="flecha-derecha" clase="icono-avanza" /></a>}
     </nav>
   </div>
-  {d.numero === 1 && <script is:inline src={base + 'scripts/sala01.js'}></script>}
+  {PLANTAS[d.numero] && <script is:inline src={base + 'scripts/museo-base.js'}></script>}
+  {PLANTAS[d.numero] && <script is:inline src={base + 'scripts/' + PLANTAS[d.numero]}></script>}
   <script is:inline src={base + 'scripts/recorrido.js'}></script>
 </Base>

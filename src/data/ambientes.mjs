@@ -63,16 +63,23 @@ export const ambientes = {
     ],
   },
   6: {
-    nombre: 'Archivo de memoria',
-    resumen: 'Un archivo de vidrio bajo un cielo nocturno. Sus estanterías guardan la memoria de 2026, y sus muros, las obras de la cápsula.',
-    alt: 'Archivo de vidrio bajo un cielo estrellado, con anaqueles de madera, una mesa de consulta y las obras de la cápsula enmarcadas en los muros laterales.',
+    nombre: 'Cápsula de la memoria',
+    resumen: 'Una antecámara circular con la cápsula, una galería abovedada con nichos, el archivo de memoria y un observatorio bajo una cúpula de vidrio, con las obras de 2026.',
+    alt: 'Antecámara circular de la Cápsula del Tiempo: la cápsula metálica sobre su pedestal con anillos de luz, bajo un óculo abierto al cielo nocturno, y al fondo la galería abovedada.',
     ancho: 11, fondo: 13, alto: 3.8, inicio: 5.15,
     muro: '#d9cdb8', fondoMuro: '#19334d', piso: '#9e8469', mueble: '#67503d', luz: '#ffe8bf',
+    espacios: [
+      { id: 'antecamara', nombre: 'Antecámara de la cápsula' },
+      { id: 'galeria', nombre: 'Galería de los retratos' },
+      { id: 'archivo', nombre: 'Archivo de memoria' },
+      { id: 'observatorio', nombre: 'Observatorio de Calendario A' },
+    ],
     fichas: [
-      ficha('Calendarios A y B', 'Los anaqueles organizan la memoria de 2026. En los muros laterales, cerca de la entrada, están las obras de la cápsula: toca una imagen para abrir su ficha.'),
-      ficha('Fichas del archivo', 'Cada obra conserva su título, su autor, su curso y el enlace a la obra original.'),
-      ficha('Consulta de la cápsula', 'La cápsula reúne las creaciones de 2026 para que se puedan volver a mirar con el paso del tiempo.'),
+      ficha('La cápsula', 'Esto somos hoy. La cápsula guarda las creaciones de 2026 para que, con el tiempo, podamos volver a mirarlas y reconocer cuánto hemos cambiado.'),
+      ficha('Galería y archivo', 'En los nichos de la galería están los retratos de la cápsula, y en el archivo de memoria, sus tarjetas. Toca una obra para abrir su ficha.'),
+      ficha('Observatorio', 'Al fondo, bajo la cúpula, están las obras de Calendario A con sus portadas. Cada ficha conserva su título, su autor, su curso y el enlace a la obra original.'),
     ],
   },
+
 };
 
