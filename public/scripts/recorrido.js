@@ -7,6 +7,8 @@
   if (!entrar) return;
   const ambiente = JSON.parse(entrar.closest('[data-ambiente]').dataset.ambiente);
   const planLector = ambiente.numero === 1;
+  // La Sala 01 es un museo de cinco espacios (scripts/sala01.js); las demás, una sala rectangular.
+  const planta = planLector ? window.TichSala01 : null;
   // Obras autorizadas de la Sala 01, ya validadas en el build: un cuadro con retrato por obra.
   const obrasSala = ambiente.obras ?? [];
   const obstaculos = [];
@@ -32,10 +34,8 @@
     { titulo: 'Crear para expresar', corto: 'La creación da lugar a la voz y a la imaginación.', texto: 'De lectores a creadores propone transformar la experiencia de lectura en relatos, reflexiones y producciones sonoras, audiovisuales o digitales. La creación da lugar a la voz y a la imaginación de cada estudiante.', color: '#c84045' },
     { titulo: 'Compartir para construir memoria', corto: 'Cada historia merece ser escuchada.', texto: 'Compartir las producciones autorizadas reconoce los aprendizajes y fortalece la memoria de la comunidad educativa. Cada historia merece ser escuchada y cada voz merece encontrar su lugar.', color: '#54a9d0' },
   ];
-  // Sala de 12 × 14 m; el visitante entra por el fondo y mira hacia el muro de los paneles.
-  const LIMITE = planLector ? { x: 5.2, zMin: -6.0, zMax: 6.2 }
-    : { x: ambiente.ancho / 2 - 0.55, zMin: -ambiente.fondo / 2 + 0.62, zMax: ambiente.fondo / 2 - 0.55 };
-  const INICIO = { x: 0, y: 1.6, z: planLector ? 5.4 : ambiente.inicio };
+  const LIMITE = planta ? null : { x: ambiente.ancho / 2 - 0.55, zMin: -ambiente.fondo / 2 + 0.62, zMax: ambiente.fondo / 2 - 0.55 };
+  const INICIO = planta ? planta.INICIO : { x: 0, y: 1.6, z: ambiente.inicio };
 
   let escena = null, camara = null, cargando = false, animacion = null, ultimoTiempo = 0;
   let aframeCargado = null;
@@ -316,56 +316,14 @@
     return e;
   }
   function construir() {
-    contenedor.innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" loading-screen="enabled: false" keyboard-shortcuts="enterVR: false" inspector="url: about:blank" light="defaultLightsEnabled: false" fog="type: linear; color: ${NEBLINA[ambiente.numero]}; near: 22; far: 150" renderer="antialias: true; anisotropy: 8; maxCanvasWidth: ${movil ? 1100 : 1920}; maxCanvasHeight: ${movil ? 1100 : 1920}" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .interactivo"><a-entity id="visitante" camera="fov: 72" look-controls="touchEnabled: true; pointerLockEnabled: false; magicWindowTrackingEnabled: false; reverseMouseDrag: false" position="${INICIO.x} ${INICIO.y} ${INICIO.z}"></a-entity></a-scene>`;
+    contenedor.innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" loading-screen="enabled: false" keyboard-shortcuts="enterVR: false" inspector="url: about:blank" light="defaultLightsEnabled: false" fog="type: linear; color: ${NEBLINA[ambiente.numero]}; near: ${planta ? 40 : 22}; far: ${planta ? 170 : 150}" renderer="antialias: true; anisotropy: 8;${planta ? ' toneMapping: neutral; exposure: 1.05;' : ''} maxCanvasWidth: ${movil ? 1100 : 1920}; maxCanvasHeight: ${movil ? 1100 : 1920}" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .interactivo"><a-entity id="visitante" camera="fov: 72" look-controls="touchEnabled: true; pointerLockEnabled: false; magicWindowTrackingEnabled: false; reverseMouseDrag: false" position="${INICIO.x} ${INICIO.y} ${INICIO.z}"></a-entity></a-scene>`;
     // La cámara va en el marcado inicial: si se agrega después, A-Frame activa una cámara propia.
     escena = contenedor.querySelector('a-scene');
     camara = escena.querySelector('#visitante');
     levantarPaisaje(ambiente.numero);
-    if (planLector) construirGaleriaPlanLector();
+    if (planta) planta.construir({ el, sombra, lienzo, azar, SERIF, SANS, COLOR, PILARES, texturaPanel, texturaTitulo, texturaCartelaObra, obras: obrasSala, base, movil, obstaculos });
     else construirAmbiente();
     activarInteraccion();
-  }
-
-  function construirGaleriaPlanLector() {
-    el('a-entity', { light: 'type: ambient; color: #fff6e6; intensity: 0.95' });
-    el('a-entity', { light: 'type: hemisphere; color: #fffaf0; groundColor: #b08a60; intensity: 0.75' });
-    el('a-entity', { light: 'type: directional; color: #fff3df; intensity: 0.7', position: '1 6 4' });
-    el('a-entity', { light: 'type: point; color: #ffe9c4; intensity: 0.8; distance: 9; decay: 1.4', position: '0 3.2 -4' });
-
-    // Piso, techo y muros
-    const piso = el('a-plane', { class: 'interactivo piso', rotation: '-90 0 0', width: 12, height: 14, material: materialPiso(1, '#a17a52', 12, 14) });
-    piso.dataset.tipo = 'piso';
-    el('a-plane', { rotation: '90 0 0', position: '0 3.8 0', width: 12, height: 14, material: { color: '#f6f1e6', emissive: '#f6f1e6', emissiveIntensity: 0.3 } });
-    for (const z of [-4.2, 0, 4.2]) el('a-plane', { rotation: '90 0 0', position: `0 3.79 ${z}`, width: 7, height: 0.22, material: 'shader: flat; color: #fffdf6' });
-    for (const z of [-7, 7]) el('a-box', { position: `0 1.9 ${z}`, width: 12, height: 3.8, depth: 0.1, material: { src: texturaYeso(), color: '#efe6d3', repeat: '4 1' } });
-    for (const lado of [-1, 1]) ventanal(lado, 6, 14, 3.8, '#725e45', 6);
-    for (const [x, z, w, d] of [[0, -6.93, 12, 0.04], [0, 6.93, 12, 0.04], [-5.93, 0, 0.04, 14], [5.93, 0, 0.04, 14]]) {
-      el('a-box', { position: `${x} 0.07 ${z}`, width: w, height: 0.14, depth: d, color: '#3d3026' });
-    }
-
-    // Muro de acento con el título y los tres paneles
-    el('a-box', { position: '0 1.85 -6.92', width: 10.4, height: 3.3, depth: 0.04, color: COLOR.tinta });
-    el('a-plane', { position: '0 3.0 -6.89', width: 6.4, height: 1.125, material: { shader: 'flat', src: texturaTitulo(), transparent: true } });
-    PILARES.forEach((p, i) => {
-      const x = (i - 1) * 3.3;
-      el('a-box', { position: `${x} 1.55 -6.9`, width: 2.92, height: 2.0, depth: 0.04, color: COLOR.oro });
-      const panel = el('a-plane', { class: 'interactivo', position: `${x} 1.55 -6.87`, width: 2.8, height: 1.9, material: { shader: 'flat', src: texturaPanel(p, i) } });
-      panel.dataset.tipo = 'pilar';
-      panel.dataset.indice = i;
-    });
-
-    if (obrasSala.length) construirMurosRetratos({ muro: 5.86, centro: 0, largo: 11.9 });
-    else construirMarcosReservados();
-
-    // Banca central
-    sombra(0, 0, 0.6, 2.4, 0.55);
-    el('a-box', { position: '0 0.44 0.6', width: 2.4, height: 0.08, depth: 0.55, material: madera('#7a573a', '3 1') });
-    for (const x of [-1.05, 1.05]) el('a-box', { position: `${x} 0.2 0.6`, width: 0.08, height: 0.4, depth: 0.5, color: '#2f241c' });
-
-    // Entrada (muro trasero)
-    el('a-box', { position: '0 1.3 6.92', width: 2.2, height: 2.6, depth: 0.06, color: '#d8ccb3' });
-
-    obstaculos.push({ x: 0, z: 0.6, ancho: 1.55, fondo: 0.63 });
   }
 
   // Un cuadro por obra en dos muros corridos, a dos alturas. El muro llega a 3 m y deja ver el
@@ -400,30 +358,12 @@
     });
   }
 
-  // Sin obras cargadas: seis marcos reservados con su cartela, tres por muro lateral.
-  function construirMarcosReservados() {
-    let n = 0;
-    for (const lado of [-1, 1]) {
-      for (const z of [-3.9, -0.5, 2.9]) {
-        n++;
-        const x = lado * 5.93;
-        const giro = lado === -1 ? 90 : -90;
-        prisma(x, 1.9, z, 0.13, 3.8, 2.06, '#e9e0ce');
-        const g = el('a-entity', { position: `${x} 0 ${z}`, rotation: `0 ${giro} 0` });
-        el('a-box', { position: '0 1.75 0.04', width: 1.56, height: 1.96, depth: 0.08, color: '#b8914d' }, g);
-        const obra = el('a-plane', { class: 'interactivo', position: '0 1.75 0.085', width: 1.4, height: 1.75, material: { shader: 'flat', src: texturaReservado(n) } }, g);
-        obra.dataset.tipo = 'marco';
-        obra.dataset.indice = n;
-        el('a-plane', { position: '1.12 1.32 0.03', width: 0.48, height: 0.3, material: { shader: 'flat', src: texturaCartela(n) } }, g);
-      }
-    }
-  }
-
   function activarInteraccion() {
     escena.addEventListener('click', alTocar);
     escena.addEventListener('loaded', () => {
       estado.textContent = 'Sala lista. Arrastra para mirar y toca el piso para caminar.'
         + (voz && !voz.paused ? ' Suena la bienvenida: puedes pausarla en los controles.' : '');
+      if (planta) { planta.entorno(escena, lienzo); planta.fusionar(escena); }
       document.documentElement.dataset.recorrido = 'listo';
       if (!kiosco) contenedor.focus({ preventScroll: true });
       const lienzo3d = escena.canvas;
@@ -543,7 +483,16 @@
       el('a-sphere', { position: '8 4.2 -54', radius: 2.5, material: { shader: 'flat', color: '#ffe1a3' } });
     }
 
-    if (!terraza) {
+    if (numero === 1) {
+      // Árboles alrededor del edificio de la Sala 01, fuera de su planta (x −16…16, z −18…13).
+      for (let i = 0; i < 18; i++) {
+        const a = i / 18 * Math.PI * 2 + 0.2;
+        arbol(Math.sin(a) * (22 + (i * 7 % 5)), -2.5 + Math.cos(a) * (21 + (i * 5 % 4)), 1.2 + (i * 11 % 6) * 0.2, paleta.arbol, alturaSuelo);
+      }
+      for (const [x, z, e] of [[-11, -11, 1.5], [11, -12.5, 1.4], [-10.5, -16.5, 1.3], [10.8, -17, 1.6], [-9.4, 9, 1.2], [9.6, 11, 1.3], [-9.8, 12.6, 1.1], [9.2, 8, 1.1]]) {
+        arbol(x, z, e, paleta.arbol, alturaSuelo);
+      }
+    } else if (!terraza) {
       for (let i = 0; i < 16; i++) {
         const lado = i % 2 ? 1 : -1;
         const x = lado * (8 + (i * 3 % 7));
@@ -758,34 +707,129 @@
 
   /* ——— Movimiento ——— */
   let arrastre = null;
-  const limitar = (p) => ({ x: Math.max(-LIMITE.x, Math.min(LIMITE.x, p.x)), z: Math.max(LIMITE.zMin, Math.min(LIMITE.zMax, p.z)) });
+  const dentro = (r, p) => p.x >= r.x[0] && p.x <= r.x[1] && p.z >= r.z[0] && p.z <= r.z[1];
+  const libre = (p) => !obstaculos.some((o) => Math.abs(o.x - p.x) < o.ancho && Math.abs(o.z - p.z) < o.fondo);
+  const distancia = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
+  function transitable(p) {
+    if (!planta) return p.x >= -LIMITE.x && p.x <= LIMITE.x && p.z >= LIMITE.zMin && p.z <= LIMITE.zMax;
+    return Object.values(planta.zonas).some((r) => dentro(r, p)) || planta.puertas.some((r) => dentro(r, p));
+  }
+  // El punto transitable más cercano: un toque fuera del área de paso camina hasta su borde.
+  function cercano(p) {
+    if (!planta) return { x: Math.max(-LIMITE.x, Math.min(LIMITE.x, p.x)), z: Math.max(LIMITE.zMin, Math.min(LIMITE.zMax, p.z)) };
+    if (transitable(p)) return { x: p.x, z: p.z };
+    let mejor = null;
+    for (const r of Object.values(planta.zonas)) {
+      const q = { x: Math.max(r.x[0], Math.min(r.x[1], p.x)), z: Math.max(r.z[0], Math.min(r.z[1], p.z)) };
+      if (!mejor || distancia(p, q) < distancia(p, mejor)) mejor = q;
+    }
+    return mejor;
+  }
+  // Avanza en línea recta hasta donde haya un muro o un mueble.
   function destinoSeguro(origen, destino) {
-    const fin = limitar(destino);
-    const pasos = Math.max(1, Math.ceil(Math.hypot(fin.x - origen.x, fin.z - origen.z) / 0.22));
+    const pasos = Math.max(1, Math.ceil(distancia(origen, destino) / 0.2));
     let seguro = { x: origen.x, z: origen.z };
     for (let paso = 1; paso <= pasos; paso++) {
-      const x = origen.x + (fin.x - origen.x) * paso / pasos;
-      const z = origen.z + (fin.z - origen.z) * paso / pasos;
-      if (obstaculos.some(o => Math.abs(o.x - x) < o.ancho && Math.abs(o.z - z) < o.fondo)) break;
-      seguro = { x, z };
+      const p = { x: origen.x + (destino.x - origen.x) * paso / pasos, z: origen.z + (destino.z - origen.z) * paso / pasos };
+      if (!transitable(p) || !libre(p)) break;
+      seguro = p;
     }
     return seguro;
   }
+  // Paso de botones y teclado: si un muro corta el camino, se desliza a lo largo de él.
+  function pasoRecto(origen, destino) {
+    return [destino, { x: destino.x, z: origen.z }, { x: origen.x, z: destino.z }]
+      .map((q) => destinoSeguro(origen, q))
+      .reduce((a, b) => (distancia(origen, b) > distancia(origen, a) + 0.05 ? b : a));
+  }
+  // Sala 01: ruta que pasa por las puertas (búsqueda en anchura sobre las zonas).
+  function zonasDe(p) {
+    const lista = Object.keys(planta.zonas).filter((k) => dentro(planta.zonas[k], p));
+    return lista.length ? lista : planta.puertas.find((d) => dentro(d, p))?.entre ?? [];
+  }
+  function buscarPuertas(desde, hasta) {
+    const cola = [[desde, []]], vistas = new Set([desde]);
+    while (cola.length) {
+      const [zona, camino] = cola.shift();
+      if (zona === hasta) return camino;
+      for (const p of planta.puertas) {
+        const i = p.entre.indexOf(zona);
+        if (i < 0 || vistas.has(p.entre[1 - i])) continue;
+        vistas.add(p.entre[1 - i]);
+        cola.push([p.entre[1 - i], [...camino, ...(i === 0 ? [p.a, p.b] : [p.b, p.a])]]);
+      }
+    }
+    return null;
+  }
+  function ruta(origen, destino) {
+    if (!planta) return [destino];
+    let mejor = null;
+    for (const a of zonasDe(origen)) {
+      for (const b of zonasDe(destino)) {
+        const camino = buscarPuertas(a, b);
+        if (!camino) continue;
+        const puntos = [...camino, destino];
+        let largo = 0, previo = origen;
+        for (const q of puntos) { largo += distancia(previo, q); previo = q; }
+        if (!mejor || largo < mejor.largo) mejor = { puntos, largo };
+      }
+    }
+    return mejor ? mejor.puntos : [destino];
+  }
   const curva = (t) => 1 - Math.pow(1 - t, 3);
-  function deslizar(destino) {
+  const suave = (t) => (1 - Math.cos(Math.PI * t)) / 2;
+  // Camina hasta el destino. giro (grados) orienta la vista al llegar; recto evita las rutas.
+  function deslizar(destino, { giro = null, recto = false } = {}) {
     const pos = camara.object3D.position;
-    const fin = destinoSeguro(pos, destino);
     cancelAnimationFrame(animacion);
-    if (reducido) { pos.x = fin.x; pos.z = fin.z; return; }
-    const ini = { x: pos.x, z: pos.z };
-    const distancia = Math.hypot(fin.x - ini.x, fin.z - ini.z);
-    const duracion = Math.min(1600, 260 + distancia * 260);
+    const puntos = [{ x: pos.x, z: pos.z }];
+    for (const q of recto ? [pasoRecto(puntos[0], destino)] : ruta(puntos[0], cercano(destino))) {
+      const previo = puntos[puntos.length - 1];
+      const s = destinoSeguro(previo, q);
+      if (distancia(previo, s) > 0.01) puntos.push(s);
+      if (distancia(s, q) > 0.01) break;
+    }
+    const tramos = puntos.slice(1).map((q, i) => distancia(puntos[i], q));
+    const total = tramos.reduce((a, b) => a + b, 0);
+    const enRecorrido = (k) => {
+      let resto = k * total;
+      for (let i = 0; i < tramos.length; i++) {
+        if (resto <= tramos[i] || i === tramos.length - 1) {
+          const f = tramos[i] ? Math.min(1, resto / tramos[i]) : 1;
+          return { x: puntos[i].x + (puntos[i + 1].x - puntos[i].x) * f, z: puntos[i].z + (puntos[i + 1].z - puntos[i].z) * f };
+        }
+        resto -= tramos[i];
+      }
+      return puntos[puntos.length - 1];
+    };
+    const mirada = camara.components['look-controls'];
+    const yawIni = mirada?.yawObject.rotation.y ?? 0;
+    const pitchIni = mirada?.pitchObject.rotation.x ?? 0;
+    let yawFin = null;
+    if (giro !== null && mirada) {
+      yawFin = giro * Math.PI / 180;
+      while (yawFin - yawIni > Math.PI) yawFin -= 2 * Math.PI;
+      while (yawFin - yawIni < -Math.PI) yawFin += 2 * Math.PI;
+    }
+    const orientar = (k) => {
+      if (yawFin === null) return;
+      mirada.yawObject.rotation.y = yawIni + (yawFin - yawIni) * k;
+      mirada.pitchObject.rotation.x = pitchIni * (1 - k);
+    };
+    if (reducido || total < 0.01) {
+      const fin = puntos[puntos.length - 1];
+      pos.x = fin.x; pos.z = fin.z;
+      orientar(1);
+      return;
+    }
+    const duracion = Math.min(6000, 260 + total * 260);
     const t0 = performance.now();
+    const facil = puntos.length > 2 || yawFin !== null ? suave : curva;
     const paso = (ahora) => {
       const t = Math.min(1, (ahora - t0) / duracion);
-      const k = curva(t);
-      pos.x = ini.x + (fin.x - ini.x) * k;
-      pos.z = ini.z + (fin.z - ini.z) * k;
+      const p = enRecorrido(facil(t));
+      pos.x = p.x; pos.z = p.z;
+      orientar(suave(t));
       if (t < 1) animacion = requestAnimationFrame(paso);
     };
     animacion = requestAnimationFrame(paso);
@@ -803,7 +847,7 @@
     const pasos = { adelante: [1.4, 0], atras: [-1.4, 0], izquierda: [0, -1.2], derecha: [0, 1.2] };
     if (pasos[accion]) {
       const d = direccion(...pasos[accion]);
-      deslizar({ x: pos.x + d.x, z: pos.z + d.z });
+      deslizar({ x: pos.x + d.x, z: pos.z + d.z }, { recto: true });
     }
     if (accion === 'reiniciar') {
       const mirada = camara.components['look-controls'];
@@ -820,16 +864,26 @@
       const lateral = (teclas.has('derecha') ? 1 : 0) - (teclas.has('izquierda') ? 1 : 0);
       const d = direccion(adelante * 2.4 * dt, lateral * 2.0 * dt);
       const pos = camara.object3D.position;
-      const fin = destinoSeguro(pos, { x: pos.x + d.x, z: pos.z + d.z });
+      const fin = pasoRecto(pos, { x: pos.x + d.x, z: pos.z + d.z });
       pos.x = fin.x; pos.z = fin.z;
     }
     if (teclas.size) requestAnimationFrame(bucle);
   }
+  // Sala 01: el selector «Ir a» camina hasta cada espacio y orienta la vista.
+  const irA = controles.querySelector('#ir-a');
+  irA?.addEventListener('change', () => {
+    const d = planta?.destinos[irA.value];
+    if (d && camara) {
+      estado.textContent = `Caminando hacia: ${irA.selectedOptions[0].textContent}.`;
+      deslizar({ x: d.x, z: d.z }, { giro: d.giro });
+    }
+    irA.value = '';
+  });
   const TECLAS = { ArrowUp: 'adelante', w: 'adelante', W: 'adelante', ArrowDown: 'atras', s: 'atras', S: 'atras', ArrowLeft: 'izquierda', a: 'izquierda', A: 'izquierda', ArrowRight: 'derecha', d: 'derecha', D: 'derecha' };
   document.addEventListener('keydown', (e) => {
     if (contenedor.hidden || !escena || ficha?.open) return;
     if (!kiosco && !marco.contains(document.activeElement)) return;
-    if (e.target.tagName === 'BUTTON' && !e.key.startsWith('Arrow')) return;
+    if (e.target.tagName === 'SELECT' || (e.target.tagName === 'BUTTON' && !e.key.startsWith('Arrow'))) return;
     const accion = TECLAS[e.key];
     if (!accion) return;
     e.preventDefault();

@@ -10,8 +10,10 @@ produce una carpeta `dist/` que cualquier servidor estático puede publicar tal 
   directo a la recepción.
 - **Recepción** (`/museo/`): anfitriones digitales (J.L. Santoz con su saludo grabado, Sofía con la
   voz del navegador) y el directorio de las seis salas.
-- **Sala 01** (`/museo/de-lectores-a-creadores-2026/`): sala 3D navegable en A-Frame, con los paneles
-  del Plan Lector y un retrato enmarcado por cada obra de estudiante, que abre su ficha con el enlace a la obra.
+- **Sala 01** (`/museo/de-lectores-a-creadores-2026/`): museo 3D navegable en A-Frame, con cinco
+  espacios conectados: vestíbulo, galería central con nichos, sala de creaciones visuales, sala
+  audiovisual y patio de lectura. Tiene los tres pasos del Plan Lector y un retrato enmarcado por
+  cada obra de estudiante, que abre su ficha con el enlace a la obra.
 - **Cápsula del Tiempo** (`/museo/capsula-del-tiempo-2026/`): 28 obras en galería y en su archivo 3D.
 - **Salas 02 a 05**: ambientes 3D visitables con "Exposición en preparación" y su portada.
 - **Créditos y licencias** (`/creditos/`) y página de error 404.
@@ -123,11 +125,35 @@ El build genera `catalogo.json` y `manifiesto-sha256.json` y **falla** si hay ar
 deben sustituirse por información comprobada. No guardes documentos de autorización en el
 repositorio público.
 
-### Obras de estudiantes en los muros de la Sala 01
+### El museo de la Sala 01
 
-Los muros laterales de la sala 3D cuelgan un cuadro por cada obra de `src/data/obras-sala01.json`,
-con el retrato del estudiante y su cartela. Sin obras cargadas, la sala muestra seis marcos
-reservados. Ver [Obras de estudiantes en la Sala 01](#obras-de-estudiantes-en-la-sala-01).
+`public/scripts/sala01.js` define la planta y construye los cinco espacios. El visitante entra por
+el sur.
+
+- **Vestíbulo:** ventanales, el título y los pasos 1 y 2 del Plan Lector.
+- **Galería central:** lucernario y cuatro nichos de color, uno por cada categoría con pocas obras
+  (Relatos y testimonios, Reflexiones de lectura, Narraciones sonoras y Experiencias interactivas).
+- **Sala oeste:** las creaciones visuales, bajo lucernarios.
+- **Sala este:** la sala audiovisual, en penumbra, con pantalla y luz de obra.
+- **Patio de lectura:** árbol, pérgolas y el paso 3.
+
+Las obras se cuelgan según su categoría en `src/data/obras-sala01.json`. Si cambia la cantidad de
+obras de una categoría, se reparten solas en el tramo de muro que les corresponde.
+
+**Caminar.** Se camina tocando el piso, y las rutas atraviesan las puertas. El selector «Ir a»
+lleva a cada espacio y orienta la vista. Los botones y el teclado se deslizan a lo largo de los
+muros.
+
+**Texturas.** La madera, el yeso, la piedra y la alfombra se calculan en el navegador con ruido de
+semilla fija y mapa de relieve: 1024 px en computador y 512 px en celular. No se descarga ninguna
+imagen de terceros.
+
+**Luz y rendimiento.**
+- El renderizado usa el tono «neutral» y un entorno reflejado generado en el momento.
+- Al cargar, las piezas fijas que comparten material se funden en una sola malla, y la escena pasa
+  de unas 830 piezas a 270 dibujables.
+
+Ver [Obras de estudiantes en la Sala 01](#obras-de-estudiantes-en-la-sala-01).
 
 ## Licencias y procedencia
 
@@ -181,8 +207,8 @@ retrato del estudiante aparecen solo cuando la planilla marca esa autorización.
    caracteres. Los retratos entran en `manifiesto-sha256.json`.
 
 La Sala 01 muestra «Obras de la sala» agrupadas por categoría, con el retrato, el nombre, el título,
-el curso, la reseña y el enlace. En la sala 3D, cada obra es un cuadro en los muros laterales: al
-tocar el retrato o su cartela se abre la ficha con el botón para ver la obra. Las obras sin enlace
+el curso, la reseña y el enlace. En el museo 3D, cada obra es un cuadro en el espacio de su
+categoría: al tocar el retrato o su cartela se abre la ficha con el botón para ver la obra. Las obras sin enlace
 muestran «Enlace por confirmar», y las que no tienen retrato, el emblema del colegio. Los metadatos
 schema.org describen las obras con autoría institucional, sin nombres ni retratos.
 

@@ -112,6 +112,11 @@ const PILARES = [
           </div>
           <div id="escena" class="escena" hidden tabindex="0" aria-label={ambiente.nombre + ". Usa los controles o el teclado para moverte."}></div>
           <div class="controles" id="controles" hidden aria-label="Controles del recorrido">
+            {ambiente.espacios && (
+              <label class="ir-a"><span>Ir a</span>
+                <select id="ir-a"><option value="">Elige un espacio</option>{ambiente.espacios.map((e) => <option value={e.id}>{e.nombre}</option>)}</select>
+              </label>
+            )}
             <button type="button" data-mover="adelante"><Icono nombre="flecha-arriba" />Avanzar</button>
             <button type="button" data-mover="atras"><Icono nombre="flecha-abajo" />Retroceder</button>
             <button type="button" data-mover="izquierda"><Icono nombre="flecha-izquierda" />Izquierda</button>
@@ -123,7 +128,7 @@ const PILARES = [
           </div>
         </div>
         <p class="recorrido-estado" id="recorrido-estado" role="status"></p>
-        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.{bienvenida && ' Al entrar suena la bienvenida de J.L. Santoz; puedes pausarla desde los controles.'}</p>
+        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.{ambiente.espacios && ' Con «Ir a» caminas directo a cada uno de los cinco espacios.'}{bienvenida && ' Al entrar suena la bienvenida de J.L. Santoz; puedes pausarla desde los controles.'}</p>
         <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
           <div class="ficha-cuerpo">
             <h2 id="ficha-titulo"></h2>
@@ -220,5 +225,6 @@ const PILARES = [
         : <a class="enlace" href={base + 'museo/'}>Recepción<Icono nombre="flecha-derecha" clase="icono-avanza" /></a>}
     </nav>
   </div>
+  {d.numero === 1 && <script is:inline src={base + 'scripts/sala01.js'}></script>}
   <script is:inline src={base + 'scripts/recorrido.js'}></script>
 </Base>

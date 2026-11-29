@@ -73,7 +73,7 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
           <div>
             <p class="datos"><span>Sala {num(sala01.data.numero)}</span><span>{sala01.data.calendario}</span><span class="estado estado-abierta">Abierta</span></p>
             <h3 class="titulo-destacado">{sala01.data.titulo}</h3>
-            <p>{sala01.data.resumen} Una sala 3D para recorrer desde el computador o el celular, con el Plan Lector y {cantidadObras[1]} obras de estudiantes en sus muros.</p>
+            <p>{sala01.data.resumen} Un museo 3D de cinco espacios para recorrer desde el computador o el celular: vestíbulo, galería con nichos, sala de creaciones visuales, sala audiovisual y patio de lectura, con {cantidadObras[1]} obras de estudiantes.</p>
             <div class="destacado-acciones">
               <a class="boton boton-tinta" href={base + 'museo/' + sala01.data.slug + '/'}>Visitar la sala <Icono nombre="flecha-derecha" /></a>
               <a class="enlace" href={base + 'museo/' + sala01.data.slug + '/#obras'}>Ver las obras<Icono nombre="flecha-derecha" clase="icono-avanza" /></a>
@@ -82,7 +82,7 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
           {/* Imagen de entrada clicable (indicación de J.L. Santos): abre directamente el recorrido 3D. */}
           <a class="vista-sala" href={base + 'museo/' + sala01.data.slug + '/#recorrido'}>
             <img src={base + 'recursos/sala01-vista.webp'} srcset={`${base}recursos/sala01-vista-800.webp 800w, ${base}recursos/sala01-vista.webp 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 740px" width="1600" height="900" loading="lazy" alt="" />
-            <span class="vista-accion"><Icono nombre="cubo" />Entrar a la sala<span class="visualmente-oculto"> {sala01.data.titulo}: vista 3D con los tres paneles del Plan Lector al fondo y los retratos de los estudiantes en los muros laterales</span></span>
+            <span class="vista-accion"><Icono nombre="cubo" />Entrar a la sala<span class="visualmente-oculto"> {sala01.data.titulo}: vestíbulo en 3D con el título de la sala, los paneles del Plan Lector y la galería que lleva a las demás salas</span></span>
           </a>
         </div>
       )}

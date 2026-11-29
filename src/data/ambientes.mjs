@@ -3,8 +3,15 @@ const ficha = (titulo, texto) => ({ titulo, texto });
 export const ambientes = {
   1: {
     nombre: 'Galería del Plan Lector',
-    resumen: 'Una galería de madera y papel con ventanales hacia un jardín. Cada retrato lleva a la obra de un estudiante.',
-    alt: 'Galería del Plan Lector con el muro azul del Plan Lector al fondo y los retratos enmarcados de los estudiantes en los muros laterales.',
+    resumen: 'Un museo de madera y papel en cinco espacios: vestíbulo, galería con nichos, sala de creaciones visuales, sala audiovisual y patio de lectura. Cada retrato lleva a la obra de un estudiante.',
+    alt: 'Vestíbulo de la Sala 01: el título De lectores a creadores sobre la entrada a la galería central, los paneles Leer para comprender y Crear para expresar a cada lado y el patio de lectura al fondo.',
+    espacios: [
+      { id: 'vestibulo', nombre: 'Vestíbulo' },
+      { id: 'galeria', nombre: 'Galería central y nichos' },
+      { id: 'visual', nombre: 'Sala de creaciones visuales' },
+      { id: 'audiovisual', nombre: 'Sala audiovisual' },
+      { id: 'patio', nombre: 'Patio de lectura' },
+    ],
     marcos: ['Relatos y testimonios', 'Reflexiones de lectura', 'Creaciones audiovisuales', 'Narraciones sonoras', 'Experiencias interactivas', 'Creaciones visuales'],
   },
   2: {

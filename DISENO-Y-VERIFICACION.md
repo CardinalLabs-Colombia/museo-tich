@@ -311,3 +311,51 @@ generada con el conector de ElevenLabs de la cuenta del proyecto, en plan gratui
   animación «Hablando». La atribución a ElevenLabs que exige el plan gratuito va en Créditos.
 
 Pendiente: que J.L. Santos apruebe la voz y el texto.
+
+## Sala 01 ampliada a un museo de cinco espacios (29 de noviembre de 2026)
+
+La Sala 01 era una caja de 12 × 14 m con los 38 retratos en dos muros. Ahora es un edificio de unos
+32 × 31 m con cinco espacios, que sigue la guía de J.L. Santos: paso central despejado y ensanches
+para separar grupos de obras.
+
+- **Vestíbulo (12 × 7 m):** ventanales al jardín, techo de listones, el título sobre la puerta y
+  los pasos 1 y 2 del Plan Lector.
+- **Galería central (8 × 14 m, 4,8 m de alto):** lucernario, vigas, alfombra y cuatro nichos de
+  color, uno por cada categoría con pocas obras. Los rótulos sobre los vanos llevan a las salas
+  laterales y al patio.
+- **Sala de creaciones visuales (10 × 11 m, 20 obras):** clara, con dos lucernarios, una ventana
+  alta y bancas.
+- **Sala audiovisual (10 × 11 m, 11 obras):** en penumbra, con pantalla de título, luz sobre cada
+  obra y bancas con pasillo central. Por fuera se ve como el resto del edificio.
+- **Patio de lectura (16 × 10 m):** árbol, pérgolas, jardineras, mesa de lectura y el paso 3,
+  «Compartir para construir memoria».
+
+**Cómo se camina:**
+- Las zonas de paso y las puertas son rectángulos.
+- Tocar el piso calcula una ruta por las puertas, con búsqueda en anchura sobre las zonas.
+- «Ir a» camina a cada espacio y gira la vista.
+- Los botones y el teclado se deslizan a lo largo de los muros.
+
+**Materiales:**
+- Roble, yeso, piedra y alfombra se calculan con ruido periódico y mapa de relieve, sin imágenes de
+  terceros.
+- El tono «neutral» y un entorno reflejado generado en el navegador dan brillo creíble.
+
+**Rendimiento:**
+- Las piezas fijas con el mismo material se funden al cargar: de unas 830 mallas a 270.
+- En celular, las texturas son de 512 px.
+
+**Verificación en el navegador integrado:**
+- Recorrí los cinco espacios.
+- «Ir a» llevó del vestíbulo a la sala audiovisual por las puertas y terminó mirando la pantalla.
+- La ruta de un toque se comprobó punto por punto.
+- Las 38 obras abren su ficha y el paso 3 abre la suya.
+- La Cápsula y Voces y relatos siguen cargando sin errores.
+- Recepción y Sala 01 no se desbordan a 1440, 1024, 768 ni 390 px.
+- Los controles miden 44 px, también el selector «Ir a» en celular.
+- Se rehízo la vista de entrada (`sala01-vista*.webp`) con la escena nueva.
+
+**Sin verificar:**
+- La caminata por toque con el panel visible: el panel del navegador estaba oculto y no corrían
+  los cuadros de animación.
+- La fluidez en celulares reales de gama media.

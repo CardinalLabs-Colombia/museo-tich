@@ -298,6 +298,10 @@ a.vista-sala:hover .vista-accion { background: #e6c27c; }
 .controles button:hover { border-color: var(--gold); background: rgba(244, 239, 228, 0.06); }
 .controles button:active { transform: scale(0.97); }
 .controles .separa { margin-left: auto; }
+/* Selector «Ir a» de la Sala 01: salta entre los cinco espacios del museo. */
+.ir-a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px 0 12px; border: 1px solid rgba(244, 239, 228, 0.28); color: var(--on-ink); font-size: 0.875rem; font-weight: 600; }
+.ir-a select { min-height: 42px; padding: 0 8px; border: 0; background: var(--ink-deep); color: var(--on-ink); font: inherit; }
+.ir-a:focus-within { border-color: var(--gold); }
 /* Bienvenida sonora: el ícono cambia entre reproducir y pausar según el estado del audio. */
 .boton-bienvenida .icono-pausa, .boton-bienvenida[data-sonando='true'] .icono-reproducir { display: none; }
 .boton-bienvenida[data-sonando='true'] .icono-pausa { display: block; }
