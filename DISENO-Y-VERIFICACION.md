@@ -294,3 +294,20 @@ Verificación en el navegador integrado:
 - Recepción sin desbordes a 1440, 1024, 768 y 390 px, con botones de 44 px.
 
 Sin verificar: rendimiento de la animación en un celular de gama media real.
+
+## Saludo de J.L. con ElevenLabs (29 de noviembre de 2026)
+
+El saludo anterior de J.L. Santoz era una voz Piper muy robótica, de 4,9 s. Se reemplazó por una voz
+generada con el conector de ElevenLabs de la cuenta del proyecto, en plan gratuito.
+
+- **Generación:** modelo eleven_v4 y voz de catálogo «Fernando Martínez», hombre adulto con acento
+  latinoamericano. No es un clon de la voz de JL. Se generaron dos tomas por 338 créditos de los
+  10 000 mensuales.
+- **Toma elegida:** la segunda. La transcripción de ElevenLabs (Scribe) coincide palabra por palabra
+  con el texto y muestra pausas naturales.
+- **Archivo:** se normalizó a −16 LUFS con pico de −1,7 dBFS, se le quitaron los metadatos y se
+  comprimió a 64 kbps mono. Pesa 86 KB y dura 10,6 s.
+- **Sitio:** la frase junto al avatar coincide con el audio. Mientras suena, el avatar usa la
+  animación «Hablando». La atribución a ElevenLabs que exige el plan gratuito va en Créditos.
+
+Pendiente: que J.L. Santos apruebe la voz y el texto.

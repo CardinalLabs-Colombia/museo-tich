@@ -1,4 +1,4 @@
-/* Saludos de los anfitriones: J.L. Santoz con su grabación aprobada y Sofía con la voz
+/* Saludos de los anfitriones: J.L. Santoz con su saludo generado con ElevenLabs y Sofía con la voz
    del navegador (como en el museo original, que priorizaba una voz femenina colombiana). */
 (() => {
   const botones = [...document.querySelectorAll('.escuchar')];

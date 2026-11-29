@@ -135,7 +135,10 @@ reservados. Ver [Obras de estudiantes en la Sala 01](#obras-de-estudiantes-en-la
   (Apache-2.0). Los textos de licencia se publican en `/licencias/`.
 - Fraunces y Manrope, alojadas en el propio sitio (SIL Open Font License 1.1).
 - Emblema y afiche: recursos institucionales de Tich School, sin licencia abierta.
-- Saludo de J.L. Santoz: voz sintética Piper `es_MX-ald-medium` (datos Unlicense y CC0).
+- Saludo de J.L. Santoz (`public/recursos/jl-santoz.mp3`): voz sintética generada con ElevenLabs
+  (modelo eleven_v4, voz de catálogo «Fernando Martínez») desde la cuenta del proyecto. Se normalizó a
+  −16 LUFS y se comprimió a 64 kbps mono. El plan gratuito de ElevenLabs pide atribución: está en
+  `/creditos/`.
 - La música de bienvenida es una composición generativa original que se produce en el navegador.
   La narración y la voz de Sofía usan la síntesis de voz del dispositivo del visitante.
 
