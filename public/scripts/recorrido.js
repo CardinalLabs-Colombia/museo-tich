@@ -971,7 +971,9 @@
     entrar.focus();
   }
 
-  entrar.addEventListener('click', iniciar);
+  // Toda la imagen de entrada es clicable (indicación de J.L. Santos); el botón sigue siendo el
+  // control accesible por teclado, y su clic llega aquí por burbujeo.
+  poster.addEventListener('click', iniciar);
   controles.addEventListener('click', (e) => {
     const boton = e.target.closest('button');
     if (!boton) return;

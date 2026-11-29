@@ -73,6 +73,7 @@ const PILARES = [
         <div>
           <h1 id="titulo-sala">{d.titulo}</h1>
           <p class="datos"><span>Sala {num(d.numero)} de 06</span><span>{d.calendario}</span><span>2026</span>{d.estado === 'activa' ? <span class="estado estado-abierta">Abierta</span> : <span class="estado"><Icono nombre="reloj" />Obras en preparación</span>}</p>
+          {d.bienvenida && <blockquote class="sala-bienvenida"><p>«{d.bienvenida}»</p></blockquote>}
           <div class="sala-lead"><Content /></div>
           {bienvenida && (
             <figure class="bienvenida-audio">
@@ -85,6 +86,7 @@ const PILARES = [
           {portadaCuadrada
             ? <img src={portada + '.webp'} srcset={`${portada}-400.webp 400w, ${portada}.webp 720w`} sizes="(max-width: 900px) 60vw, 360px" width="720" height="720" alt="Logotipo de la revista escolar Letras en Movimiento: un libro abierto con hojas, en un círculo." />
             : <img src={portada + '.webp'} srcset={`${portada}-720.webp 720w, ${portada}.webp 1280w`} sizes="(max-width: 900px) calc(100vw - 32px), 560px" width="1280" height="720" alt={`Portada de la sala ${d.titulo}, diseñada por Tich School.`} />}
+          {d.edicion && <p class="sala-portada-accion"><a class="boton boton-tinta" href={d.edicion} target="_blank" rel="noopener noreferrer">Leer la revista<Icono nombre="flecha-diagonal" /><span class="visualmente-oculto"> (se abre en otra pestaña)</span></a></p>}
         </figure>
       </div>
     </div>
@@ -97,6 +99,8 @@ const PILARES = [
           <div><h2 id="titulo-recorrido" class="titulo-recorrido">{ambiente.nombre}</h2><p>{ambiente.resumen}</p></div>
           <span class="intro-acciones">
             {grupos.length > 0 && <a class="enlace" href="#obras">Ver las obras<Icono nombre="flecha-abajo" /></a>}
+            {d.recorridoExterno && <a class="enlace" href={d.recorridoExterno} target="_blank" rel="noopener noreferrer">Recorrido en ExhVerse<Icono nombre="flecha-diagonal" /><span class="visualmente-oculto"> (se abre en otra pestaña)</span></a>}
+            <a class="enlace" href={base + 'museo/'}><Icono nombre="flecha-izquierda" />Volver a recepción</a>
             <span class="datos"><Icono nombre="cubo" /> Recorrido 3D</span>
           </span>
         </div>
@@ -104,7 +108,7 @@ const PILARES = [
           <div class="recorrido-poster" id="recorrido-poster">
             <img src={vista + '.webp'} srcset={`${vista}-800.webp 800w, ${vista}.webp 1600w`}
               sizes="(max-width: 900px) calc(100vw - 32px), 1240px" width="1600" height="900" alt={ambiente.alt} />
-            <button class="boton boton-oro entrar" type="button" id="entrar-3d" data-base={base}><Icono nombre="cubo" />Entrar a la sala 3D</button>
+            <button class="boton boton-oro entrar" type="button" id="entrar-3d" data-base={base}><Icono nombre="cubo" />{d.accionEntrada ?? 'Entrar a la sala'}</button>
           </div>
           <div id="escena" class="escena" hidden tabindex="0" aria-label={ambiente.nombre + ". Usa los controles o el teclado para moverte."}></div>
           <div class="controles" id="controles" hidden aria-label="Controles del recorrido">

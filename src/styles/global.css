@@ -173,6 +173,10 @@ p:last-child { margin-bottom: 0; }
 .vista-sala img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 400ms var(--ease-out); }
 .sala-abierta .vista-sala img { aspect-ratio: 4 / 3; }
 @media (hover: hover) and (pointer: fine) { a.vista-sala:hover img { transform: scale(1.025); } }
+/* Acción visible sobre la imagen de entrada de la sala. */
+.vista-accion { position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; background: var(--gold); color: var(--ink-deep); font-size: 0.9375rem; font-weight: 700; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55); }
+.vista-accion .icono { width: 18px; height: 18px; }
+a.vista-sala:hover .vista-accion { background: #e6c27c; }
 .destacado h2 { margin-bottom: 18px; }
 .titulo-destacado { margin-bottom: 14px; }
 .destacado p { color: var(--text-2); max-width: 30em; }
@@ -185,6 +189,7 @@ p:last-child { margin-bottom: 0; }
 .banda-tinta h1 em { color: var(--gold); }
 .banda-tinta .datos { color: var(--on-ink-2); margin-top: 22px; }
 .banda-tinta .boton { margin-top: 36px; }
+.banda-tinta .portada-acciones .boton { margin-top: 0; }
 
 /* Anfitriones */
 .anfitriones { padding: 110px 0 100px; }
@@ -239,6 +244,11 @@ p:last-child { margin-bottom: 0; }
 .volver { margin-bottom: 36px; color: var(--text); }
 .cabecera-sala .datos { margin-top: 20px; }
 .sala-lead { margin-top: 28px; max-width: 34em; font: 400 1.375rem/1.55 var(--display); color: var(--text); }
+/* Bienvenida breve de la sala (texto propuesto por J.L. Santos). */
+.sala-bienvenida { margin: 28px 0 0; max-width: 30em; font: italic 400 1.25rem/1.5 var(--display); color: var(--ink); }
+.sala-bienvenida p { margin: 0; }
+.sala-bienvenida + .sala-lead { margin-top: 18px; }
+.sala-portada-accion { margin: 16px 0 0; }
 .sala-cuerpo { padding: 72px 0 96px; }
 .sala-numero { justify-self: end; align-self: center; margin: 0; display: flex; flex-direction: column; align-items: flex-end; font: 400 clamp(8rem, 15vw, 13rem)/0.82 var(--display); color: var(--ink); font-variant-numeric: lining-nums; letter-spacing: -0.04em; }
 .sala-numero span { font: 700 0.9375rem/1 var(--sans); letter-spacing: 0.02em; color: var(--text-2); margin-bottom: 18px; }
@@ -274,8 +284,9 @@ p:last-child { margin-bottom: 0; }
 /* Recorrido 3D */
 .recorrido { scroll-margin-top: 16px; }
 .recorrido-marco { position: relative; background: var(--ink-deep); border: 1px solid var(--line); }
-.recorrido-poster { position: relative; display: grid; }
-.recorrido-poster img { grid-area: 1 / 1; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: 0.88; }
+.recorrido-poster { position: relative; display: grid; cursor: pointer; }
+.recorrido-poster img { grid-area: 1 / 1; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: 0.88; transition: opacity 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .recorrido-poster:hover img { opacity: 1; } }
 .recorrido-poster .entrar { grid-area: 1 / 1; place-self: center; position: relative; z-index: 1; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55); }
 .escena { aspect-ratio: 16 / 9; width: 100%; }
 .escena a-scene { width: 100%; height: 100%; }
@@ -397,6 +408,8 @@ p:last-child { margin-bottom: 0; }
   .fila-flecha { grid-column: 3; grid-row: 1; align-self: center; }
   .cabecera-sala { padding: 24px 0 56px; }
   .sala-lead { font-size: 1.1875rem; }
+  .sala-bienvenida { font-size: 1.125rem; }
+  .vista-accion { left: 10px; bottom: 10px; }
   .sala-cuerpo { padding: 48px 0 72px; }
   .en-preparacion { grid-template-columns: minmax(0, 1fr); padding: 28px 22px; gap: 18px; }
   .escena { aspect-ratio: 4 / 5; max-height: 72svh; }

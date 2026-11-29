@@ -214,3 +214,11 @@ archivo.
   (`public/anfitriones/*.glb`, 13 y 18 MB, tal como se recibieron). Se ve una imagen fija y el modelo
   solo se descarga con «Ver en 3D». Los modelos no traen animaciones y están en pose de «T». Las
   reseñas de trayectoria se agregarán cuando los anfitriones las aprueben.
+- **Entrada y bienvenida de cada sala** (`src/content/salas/*.md`), según la guía de ambientación de
+  J.L. Santos. Toda la imagen de entrada del recorrido es clicable.
+  - `bienvenida`: texto breve que se muestra bajo el título de la sala.
+  - `accionEntrada`: rótulo del botón de entrada. Si falta, dice «Entrar a la sala».
+  - `recorridoExterno`: enlace a un recorrido externo, como ExhVerse. Solo se activa con la
+    aprobación de Dirección; la Cápsula lo tiene preparado como comentario.
+  - `edicion`: enlace a la edición autorizada de la revista. Muestra «Leer la revista» junto a la
+    portada.

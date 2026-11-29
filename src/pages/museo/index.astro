@@ -18,11 +18,14 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
     <div class="wrap">
       <h1 id="titulo-recepcion">Recepción del <em>museo</em></h1>
       <p class="datos"><span>Tich School Crea</span><span>Voces, lecturas y experiencias</span><span>Calendarios A y B · 2026</span></p>
-      {sala01 && <a class="boton boton-oro" href={base + 'museo/' + sala01.data.slug + '/#recorrido'}><Icono nombre="cubo" />Explorar el recorrido 3D</a>}
+      <div class="portada-acciones">
+        {sala01 && <a class="boton boton-oro" href={base + 'museo/' + sala01.data.slug + '/#recorrido'}><Icono nombre="cubo" />Explorar el recorrido 3D</a>}
+        <a class="enlace" href="#anfitriones">Conoce a tus anfitriones<Icono nombre="flecha-abajo" /></a>
+      </div>
     </div>
   </section>
 
-  <section class="anfitriones" aria-labelledby="titulo-anfitriones">
+  <section class="anfitriones" id="anfitriones" aria-labelledby="titulo-anfitriones">
     <div class="wrap">
       <div class="encabezado">
         <h2 id="titulo-anfitriones">Conoce a tus anfitriones</h2>
@@ -73,10 +76,13 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
             <p>{sala01.data.resumen} Una sala 3D para recorrer desde el computador o el celular, con el Plan Lector y {cantidadObras[1]} obras de estudiantes en sus muros.</p>
             <div class="destacado-acciones">
               <a class="boton boton-tinta" href={base + 'museo/' + sala01.data.slug + '/'}>Visitar la sala <Icono nombre="flecha-derecha" /></a>
+              <a class="enlace" href={base + 'museo/' + sala01.data.slug + '/#obras'}>Ver las obras<Icono nombre="flecha-derecha" clase="icono-avanza" /></a>
             </div>
           </div>
-          <a class="vista-sala" href={base + 'museo/' + sala01.data.slug + '/'} aria-label={`Sala ${num(sala01.data.numero)}: ${sala01.data.titulo}`}>
-            <img src={base + 'recursos/sala01-vista.webp'} srcset={`${base}recursos/sala01-vista-800.webp 800w, ${base}recursos/sala01-vista.webp 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 740px" width="1600" height="900" loading="lazy" alt="Vista de la Sala 01 en 3D: los tres paneles del Plan Lector al fondo y los retratos de los estudiantes en los muros laterales." />
+          {/* Imagen de entrada clicable (indicación de J.L. Santos): abre directamente el recorrido 3D. */}
+          <a class="vista-sala" href={base + 'museo/' + sala01.data.slug + '/#recorrido'}>
+            <img src={base + 'recursos/sala01-vista.webp'} srcset={`${base}recursos/sala01-vista-800.webp 800w, ${base}recursos/sala01-vista.webp 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 740px" width="1600" height="900" loading="lazy" alt="" />
+            <span class="vista-accion"><Icono nombre="cubo" />Entrar a la sala<span class="visualmente-oculto"> {sala01.data.titulo}: vista 3D con los tres paneles del Plan Lector al fondo y los retratos de los estudiantes en los muros laterales</span></span>
           </a>
         </div>
       )}

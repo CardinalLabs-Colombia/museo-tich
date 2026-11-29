@@ -211,3 +211,32 @@ de la Sala 01 y de la Cápsula a partir de las escenas reales.
 Sin verificar: carga de los avatares por la red del colegio y en teléfonos reales, y el contenido
 sonoro de la bienvenida (es una pista estéreo continua de 5 minutos: conviene confirmar que no
 incluye música de terceros).
+
+## Indicaciones de J.L. Santos por sala (29 de noviembre de 2026)
+
+La nueva descarga de la «Entrega de migración · Juan Manuel» trae los mismos 12 archivos que el
+paquete integrado la noche anterior: mismos tamaños y mismas sumas CRC. No hay audios ni recursos
+nuevos. Se repasaron sus guías (`00_Leeme_primero`, `00_Informe_para_Juan_Manuel`,
+`05_Ambientacion_y_controles` y `06_Integracion_de_repositorios_y_recursos`) contra el sitio y se
+implementó lo que faltaba:
+
+- **Imagen de entrada clicable.** En cada sala, toda la imagen del recorrido abre la sala 3D. El
+  botón dice «Entrar a la sala», «Conocer la revista» (Sala 02) o «Abrir la cápsula». En recepción,
+  la imagen de la Sala 01 lleva el rótulo «Entrar a la sala» y abre el recorrido directamente.
+- **«Ver las obras» y «Volver a recepción»**, juntos sobre el recorrido. En recepción se añadió
+  «Ver las obras» junto a «Visitar la sala».
+- **Textos de bienvenida** propuestos por J.L. Santos para la Sala 01, la Revista y la Cápsula, bajo
+  el título de cada sala.
+- **«Conoce a tus anfitriones»** como enlace en el bloque de bienvenida de la recepción.
+- **Preparado, sin activar:** el enlace a la Cápsula en ExhVerse, que espera la aprobación de
+  Dirección, y «Leer la revista», que espera la edición de la profesora Sofía. Ambos se probaron en
+  un build temporal y se dejaron apagados.
+
+Ya estaban hechos: fichas con autor, curso, título, reseña y «Ver la obra» en otra pestaña; botón
+visible para cerrar la ficha sin perder el punto del recorrido; bienvenida de audio con controles y
+sin reproducción automática; imagen fija del avatar mientras carga el modelo; reseñas de 300
+caracteres o menos.
+
+Verificación en el navegador integrado: recepción, Sala 01, Revista y Cápsula sin desbordes a 1440,
+1024, 768 y 390 px, y con todos sus controles de 44 px o más. La imagen de la Cápsula abre la sala 3D
+con un clic y con Enter desde el botón; «Salir» devuelve el foco al botón. Sin errores en la consola.
