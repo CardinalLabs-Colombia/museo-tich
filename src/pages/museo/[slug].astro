@@ -42,10 +42,12 @@ const imagenAlt = (o) => ({ obra: `Imagen de la obra «${o.titulo}»`, portada: 
 const portada = base + 'recursos/portadas/sala' + num(d.numero);
 const portadaCuadrada = d.numero === 2;
 const bienvenida = d.numero === 1 ? base + 'recursos/audio/bienvenida-sala01.mp3' : null;
-// Música de fondo original de la Cápsula (herramientas/musica_capsula.py): suena al entrar al recorrido.
-const musica = d.numero === 6 ? base + 'recursos/audio/capsula-ambiente.mp3' : null;
-// Salas con planta de varios espacios: piezas comunes y la planta de cada una.
-const PLANTAS = { 1: 'sala01.js', 6: 'sala06.js' };
+// Música de fondo original (herramientas/musica_revista.py y musica_capsula.py): suena al entrar al recorrido.
+const MUSICA = { 2: 'revista-ambiente.mp3', 6: 'capsula-ambiente.mp3' };
+const musica = MUSICA[d.numero] ? base + 'recursos/audio/' + MUSICA[d.numero] : null;
+// Cada sala es un museo de varios espacios: piezas comunes (museo-base.js) y su planta (salaNN.js).
+const planta = 'sala' + num(d.numero) + '.js';
+const CUANTOS = { 3: 'tres', 4: 'cuatro', 5: 'cinco' };
 const url = new URL(base + 'museo/' + d.slug + '/', Astro.site).href;
 const jsonld = JSON.stringify({
   '@context': 'https://schema.org',
@@ -98,7 +100,7 @@ const PILARES = [
 
   <div class="wrap sala-cuerpo">
     <section id="recorrido" class="recorrido" aria-labelledby="titulo-recorrido"
-        data-ambiente={JSON.stringify({ ...ambiente, numero: d.numero, calendario: d.calendario, obras: obras3d })}>
+        data-ambiente={JSON.stringify({ ...ambiente, numero: d.numero, titulo: d.titulo, calendario: d.calendario, bienvenida: d.bienvenida, resumenSala: d.resumen, edicion: d.edicion, portada, portadaCuadrada, obras: obras3d })}>
         <div class="ambiente-intro">
           <div><h2 id="titulo-recorrido" class="titulo-recorrido">{ambiente.nombre}</h2><p>{ambiente.resumen}</p></div>
           <span class="intro-acciones">
@@ -133,7 +135,7 @@ const PILARES = [
           </div>
         </div>
         <p class="recorrido-estado" id="recorrido-estado" role="status"></p>
-        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.{ambiente.espacios && ` Con «Ir a» caminas directo a cada uno de los ${ambiente.espacios.length === 5 ? 'cinco' : 'cuatro'} espacios.`}{bienvenida && ' Al entrar suena la bienvenida de J.L. Santoz; puedes pausarla desde los controles.'}{musica && ' Al entrar suena una música de fondo original; puedes pausarla desde los controles.'}</p>
+        <p class="recorrido-ayuda">Arrastra para mirar y toca el piso para caminar hasta ese punto. En computador también puedes usar las flechas o W, A, S, D. Toca un panel o un marco para leer su ficha. También puedes consultar las fichas debajo del recorrido.{ambiente.espacios && ` Con «Ir a» caminas directo a cada uno de los ${CUANTOS[ambiente.espacios.length] ?? ambiente.espacios.length} espacios.`}{bienvenida && ' Al entrar suena la bienvenida de J.L. Santoz; puedes pausarla desde los controles.'}{musica && ' Al entrar suena una música de fondo original; puedes pausarla desde los controles.'}</p>
         <dialog class="ficha" id="ficha" aria-labelledby="ficha-titulo">
           <div class="ficha-cuerpo">
             <h2 id="ficha-titulo"></h2>
@@ -230,7 +232,7 @@ const PILARES = [
         : <a class="enlace" href={base + 'museo/'}>Recepción<Icono nombre="flecha-derecha" clase="icono-avanza" /></a>}
     </nav>
   </div>
-  {PLANTAS[d.numero] && <script is:inline src={base + 'scripts/museo-base.js'}></script>}
-  {PLANTAS[d.numero] && <script is:inline src={base + 'scripts/' + PLANTAS[d.numero]}></script>}
+  <script is:inline src={base + 'scripts/museo-base.js'}></script>
+  <script is:inline src={base + 'scripts/' + planta}></script>
   <script is:inline src={base + 'scripts/recorrido.js'}></script>
 </Base>

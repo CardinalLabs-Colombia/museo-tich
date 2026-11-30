@@ -403,3 +403,74 @@ redondeados y nichos.
 - Cómo suena la música: la evalué por espectrograma y niveles, no la escuché. Conviene que alguien
   del colegio la apruebe.
 - La fluidez en celulares reales.
+
+## Salas 02 a 05 en varios espacios, portada actual de la Sala 01 y revista de la Sala 02 (29 de noviembre de 2026, noche)
+
+**Pedido:** llevar a las demás salas las mejoras de la Sala 01 y la Cápsula, y corregir dos faltas
+señaladas por el cliente: la revista de la Sala 2 y la portada actual de la Sala 1 («dejó la
+antigua»).
+
+**Material revisado:** la «Entrega de migración · Juan Manuel» y su carpeta de Drive, sin cambios
+desde el 28. Para la Sala 02 solo hay el logotipo de «Letras en Movimiento» y una canción comercial;
+el PDF o enlace de la edición sigue pendiente de la profesora Sofía.
+
+**Portadas:**
+- La recepción y la portada del sitio mostraban la vista 3D antigua de la Sala 01. Ahora muestran la
+  portada actual que entregó el colegio, clicable, con «Entrar a la sala» en una franja debajo, para
+  no tapar el diseño.
+- El directorio de la recepción muestra la portada de cada sala; la de la Sala 02 es el logotipo de
+  la revista.
+- Cada sala 3D de la 02 a la 05 recibe al visitante con un tótem con su portada; al tocarlo se abre
+  la ficha de la sala.
+- La Sala 02 nombra la revista en su texto.
+
+**Plantas nuevas** (`public/scripts/sala02.js` a `sala05.js`, sobre `museo-base.js`):
+- **Sala 02, Hemeroteca:** vestíbulo con la portada destacada de la revista; pabellón de vidrio con
+  techo a dos aguas, dos mesas de consulta con ejemplares, lámparas colgantes y revisteros; galería
+  de páginas destacadas con seis marcos reservados; jardín de lectura con pérgola y estanque.
+- **Sala 03, Estudio de escucha:** claro con pérgola; estudio de madera con listones acústicos, nubes
+  de fieltro, tres cabinas curvas (pódcasts, entrevistas, narraciones) y una escultura de ondas que
+  gira; círculo de relatos al aire libre con tres gradas de piedra.
+- **Sala 04, Redacción:** vestíbulo con franja de titulares y periódico mural; redacción con cuatro
+  islas de edición, tablero de titulares, reloj y ventanal a una plaza; estudio de transmisión con
+  set, cámaras, barra de luces y aviso «Al aire».
+- **Sala 05, Galería curatorial:** podio de piedra; logia de columnas; galería dividida por un muro
+  central (Calendario A y B) con lucernarios y vitrinas; terraza del atardecer con baranda de vidrio y
+  pedestales.
+- El material que aún no llega se muestra como marcos, vitrinas y pedestales reservados, que abren la
+  ficha de su estación.
+
+**Piezas comunes y motor:**
+- `museo-base.js` suma césped, muros curvos, tótem de portada, marcos reservados y setos; la Cápsula
+  usa ahora esas mismas piezas.
+- Se corrigió un ruido de textura cuyo período desbordaba la tabla y dejaba franjas negras en el
+  césped.
+- Las rutas rodean como un solo bloque los muebles que se tocan (una mesa con sus bancas). Antes, la
+  ruta al jardín de la Sala 02 se atascaba.
+- Se quitó de `recorrido.js` el ambiente rectangular anterior, que ya no usa ninguna sala: el script
+  bajó de 1188 a unas 820 líneas.
+- `?kiosco&espacio=<id>` abre la sala a pantalla completa en uno de sus espacios.
+
+**Música de la Sala 02:** la canción entregada («So Tender», Say Sue Me) es comercial y no tiene
+permiso de publicación. En su lugar va una pieza acústica original de 91 s en bucle
+(`herramientas/musica_revista.py`): guitarra punteada, piano eléctrico, bajo, percusión ligera y un
+motivo de vibráfono, a −21,3 LUFS, igual que la de la Cápsula. Se corrigió un error que la dejaba
+sonar completa solo en la primera mitad del bucle.
+
+**Verificación:**
+- **Rutas:** una simulación en Node, con la misma lógica de `recorrido.js`, comprueba que desde la
+  entrada y desde cada espacio se llega a todos los demás en las seis salas.
+- **Capturas 3D** sin interfaz de los 13 espacios nuevos, de las entradas de las salas 1 y 6, y en
+  390 px. Sirvieron para corregir encuadres, el tótem que tapaba la entrada, árboles delante del
+  panel del círculo de relatos y el estudio de televisión, que estaba muy oscuro.
+- **Consola:** las seis salas cargan sin errores de JavaScript.
+- **Navegador integrado:** el tótem y los marcos reservados abren su ficha; la música de la Sala 02
+  arranca con el clic, se pausa, se reanuda y se detiene al salir.
+- **Mallas tras la fusión:** de 134 a 145 por sala, frente a 270 en la Sala 01.
+- **Páginas:** inicio, recepción, las seis salas y créditos, en 1440, 1024, 768 y 390 px, sin
+  desborde horizontal. Las capturas de página completa se hicieron con el protocolo de Chrome, a
+  ancho exacto.
+
+**Sin verificar:**
+- Cómo suena la música nueva: la evalué por niveles y bandas de frecuencia, no la escuché.
+- La fluidez en celulares reales.

@@ -33,41 +33,13 @@
   }).filter(([x, z]) => !(z < -22 && Math.abs(x) < 25)).concat([[-26, -30, 1.6], [26, -31, 1.5], [-24, -40, 1.8], [25, -42, 1.7], [-9, 15, 1.2], [9, 16, 1.3]]);
 
   function construir(api) {
-    const { el, sombra, lienzo, SERIF, SANS, COLOR, obras, obstaculos, ambiente, reducido } = api;
-    const { G, acabado, roble, terrazo, muroDe, caja, piso, techo, muro, rotulo, placa, charco, cuadro, colgar, panelEstacion } = window.TichMuseo.kit(api);
+    const { el, sombra, COLOR, obras, obstaculos, ambiente, reducido } = api;
+    const { acabado, roble, terrazo, muroDe, caja, piso, techo, muro, rotulo, placa, charco, cuadro, colgar, panelEstacion, arco, enCirculo, pisoCircular, cita } = window.TichMuseo.kit(api);
     const BLANCO = '#f4f5f8', CIAN = '#a8dcff', ORO = '#e7c27d';
     const claro = () => terrazo('claro', [236, 236, 232], [[188, 195, 206], [214, 205, 188], [160, 170, 184], [248, 248, 246]]);
     const oscuro = () => terrazo('oscuro', [26, 36, 62], [[222, 200, 150], [176, 190, 214], [86, 108, 150], [240, 232, 206]]);
     const brillo = (color, intensidad = 1) => ({ shader: 'flat', color, ...(intensidad < 1 ? { opacity: intensidad, transparent: true } : {}) });
 
-    // Muro curvo: tramo de cilindro abierto entre dos ángulos (0° = sur, 90° = este, 180° = norte).
-    function arco(c, r, desde, hasta, y0, y1, color, material) {
-      const largo = 2 * Math.PI * r * (hasta - desde) / 360, alto = y1 - y0;
-      return el('a-cylinder', {
-        position: `${c.cx} ${(y0 + y1) / 2} ${c.cz}`, radius: r, height: alto, 'open-ended': true,
-        'theta-start': desde, 'theta-length': hasta - desde, 'segments-radial': Math.max(8, Math.round((hasta - desde) / 4)),
-        material: material ?? { ...muroDe(color, largo, alto), side: 'double' },
-      });
-    }
-    // Punto sobre un círculo y giro para mirar a su centro.
-    const enCirculo = (c, r, angulo) => ({ x: c.cx + r * Math.sin(angulo * Math.PI / 180), z: c.cz + r * Math.cos(angulo * Math.PI / 180), giro: angulo + 180 });
-    const pisoCircular = (c, material) => {
-      const p = el('a-circle', { class: 'interactivo piso', position: `${c.cx} 0.002 ${c.cz}`, rotation: '-90 0 0', radius: c.r, 'segments': 64, material });
-      p.dataset.tipo = 'piso';
-    };
-    function cita(texto, firma) {
-      const [cv, g] = lienzo(1024, 600, '#f4f5f8');
-      g.fillStyle = '#7a8aa6'; g.fillRect(70, 86, 6, 380);
-      g.fillStyle = COLOR.tinta; g.font = `italic 400 52px ${SERIF}`;
-      let linea = '', y = 150;
-      for (const p of texto.split(' ')) {
-        const prueba = linea ? linea + ' ' + p : p;
-        if (g.measureText(prueba).width > 820 && linea) { g.fillText(linea, 110, y); linea = p; y += 70; } else linea = prueba;
-      }
-      g.fillText(linea, 110, y);
-      g.fillStyle = COLOR.oroTinta; g.font = `700 26px ${SANS}`; g.fillText(firma.toUpperCase(), 110, y + 80);
-      return cv.toDataURL('image/png');
-    }
     const lista = obras.map((o, i) => [o, i]);
     const retratos = lista.filter(([o]) => o.calendario !== 'A' && o.tipoImagen !== 'tarjeta');
     const tarjetas = lista.filter(([o]) => o.tipoImagen === 'tarjeta');

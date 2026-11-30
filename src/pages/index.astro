@@ -47,8 +47,9 @@ const base = import.meta.env.BASE_URL;
           <a class="enlace" href={base + 'museo/'}>Ver las seis salas <Icono nombre="flecha-derecha" clase="icono-avanza" /></a>
         </div>
       </div>
-      <a class="vista-sala" href={base + 'museo/de-lectores-a-creadores-2026/#recorrido'} aria-label="Entrar al recorrido 3D de la Sala 01">
-        <img src={base + 'recursos/sala01-vista.webp'} srcset={`${base}recursos/sala01-vista-800.webp 800w, ${base}recursos/sala01-vista.webp 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 740px" width="1600" height="900" loading="lazy" alt="Vista de la Sala 01 en 3D: tres paneles del Plan Lector al fondo y marcos reservados para las producciones en las paredes laterales." />
+      <a class="vista-sala vista-portada" href={base + 'museo/de-lectores-a-creadores-2026/#recorrido'}>
+        <img src={base + 'recursos/portadas/sala01.webp'} srcset={`${base}recursos/portadas/sala01-720.webp 720w, ${base}recursos/portadas/sala01.webp 1280w`} sizes="(max-width: 900px) calc(100vw - 32px), 740px" width="1280" height="720" loading="lazy" alt="" />
+        <span class="vista-accion"><Icono nombre="cubo" />Entrar a la sala<span class="visualmente-oculto"> 01, De lectores a creadores: recorrido 3D</span></span>
       </a>
     </div>
   </section>

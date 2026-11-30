@@ -79,10 +79,11 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
               <a class="enlace" href={base + 'museo/' + sala01.data.slug + '/#obras'}>Ver las obras<Icono nombre="flecha-derecha" clase="icono-avanza" /></a>
             </div>
           </div>
-          {/* Imagen de entrada clicable (indicación de J.L. Santos): abre directamente el recorrido 3D. */}
-          <a class="vista-sala" href={base + 'museo/' + sala01.data.slug + '/#recorrido'}>
-            <img src={base + 'recursos/sala01-vista.webp'} srcset={`${base}recursos/sala01-vista-800.webp 800w, ${base}recursos/sala01-vista.webp 1600w`} sizes="(max-width: 900px) calc(100vw - 32px), 740px" width="1600" height="900" loading="lazy" alt="" />
-            <span class="vista-accion"><Icono nombre="cubo" />Entrar a la sala<span class="visualmente-oculto"> {sala01.data.titulo}: vestíbulo en 3D con el título de la sala, los paneles del Plan Lector y la galería que lleva a las demás salas</span></span>
+          {/* Imagen de entrada clicable (indicación de J.L. Santos): la portada actual de la sala, que
+              abre directamente el recorrido 3D. */}
+          <a class="vista-sala vista-portada" href={base + 'museo/' + sala01.data.slug + '/#recorrido'}>
+            <img src={base + 'recursos/portadas/sala01.webp'} srcset={`${base}recursos/portadas/sala01-720.webp 720w, ${base}recursos/portadas/sala01.webp 1280w`} sizes="(max-width: 900px) calc(100vw - 32px), 740px" width="1280" height="720" loading="lazy" alt="" />
+            <span class="vista-accion"><Icono nombre="cubo" />Entrar a la sala<span class="visualmente-oculto"> {sala01.data.titulo}: recorrido 3D de cinco espacios</span></span>
           </a>
         </div>
       )}
@@ -91,6 +92,10 @@ const FRASE = 'Somos parte de una comunidad que cree en el poder de las historia
           <li data-acento={data.acento}>
             <a class="fila-sala" href={base + 'museo/' + data.slug + '/'}>
               <span class="fila-num" aria-hidden="true">{num(data.numero)}</span>
+              {/* Portada de cada sala, entregada por el colegio; la de la revista es su logotipo, cuadrado. */}
+              {data.numero === 2
+                ? <span class="fila-mini fila-mini-cuadrada"><img src={base + 'recursos/portadas/sala02-400.webp'} width="400" height="400" loading="lazy" alt="" /></span>
+                : <span class="fila-mini"><img src={base + 'recursos/portadas/sala' + num(data.numero) + '-720.webp'} width="720" height="405" loading="lazy" alt="" /></span>}
               <div>
                 <h3><span class="visualmente-oculto">Sala {num(data.numero)}: </span>{data.titulo}</h3>
                 <p>{ambientes[data.numero].nombre} · {data.resumen}</p>

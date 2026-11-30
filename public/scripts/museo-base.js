@@ -1,7 +1,8 @@
-/* Piezas comunes de los museos 3D (Sala 01 y Cápsula del Tiempo).
+/* Piezas comunes de los museos 3D de las seis salas.
    - Texturas calculadas en el navegador con ruido de semilla fija y mapa de relieve: roble, yeso,
-     piedra, alfombra y terrazo. No se descarga ninguna imagen de terceros.
-   - Muros con vanos, ventanas, rótulos, halos de luz y cuadros de obra.
+     piedra, alfombra, terrazo y césped. No se descarga ninguna imagen de terceros.
+   - Muros rectos y curvos con vanos, ventanas, rótulos, halos de luz, cuadros de obra, tótems con
+     la portada de la sala y marcos reservados para el material que el colegio aún no entrega.
    - Fusión de las piezas fijas en pocas mallas y entorno reflejado.
    Cada sala registra su planta en window.TichPlantas[número]; recorrido.js la usa para caminar. */
 (() => {
@@ -32,7 +33,7 @@
   }
 
   function kit(api) {
-    const { el, sombra, lienzo, azar, SERIF, SANS, COLOR, PILARES, texturaPanel, texturaCartelaObra, base, movil, obstaculos } = api;
+    const { el, sombra, lienzo, azar, SERIF, SANS, COLOR, PILARES, texturaPanel, texturaCartelaObra, base, movil, obstaculos, ambiente } = api;
     const S = movil ? 512 : 1024;
     const cache = new Map();
 
@@ -277,14 +278,117 @@
       };
     })(), 0.25, 0.42);
     // Panel de consulta de una estación (fichas del ambiente), con marco metálico.
-    function panelEstacion(ficha, i, x, y, z, giro, color = '#b89457') {
-      const g = el('a-entity', { position: `${x} ${y} ${z}`, rotation: `0 ${giro} 0` });
+    function panelEstacion(ficha, i, x, y, z, giro, color = '#b89457', escala = 1) {
+      const g = el('a-entity', { position: `${x} ${y} ${z}`, rotation: `0 ${giro} 0`, scale: `${escala} ${escala} 1` });
       el('a-box', { position: '0 0 0.02', width: 2.32, height: 1.6, depth: 0.04, material: { color, roughness: 0.35, metalness: 0.5 } }, g);
       const p = el('a-plane', { class: 'interactivo', position: '0 0 0.045', width: 2.2, height: 1.49, material: { shader: 'flat', src: texturaPanel({ ...ficha, corto: ficha.texto.split('. ')[0].replace(/\.$/, '') + '.', color }, i) } }, g);
       p.dataset.tipo = 'estacion';
       p.dataset.indice = i;
     }
-    return { G, S, generar, roble, yeso, piedra, alfombra, terrazo, acabado, muroDe, ZOCALO, caja, piso, techo, muro, vidrio, ventana, rotulo, placa, halo, charco, cuadro, colgar, panelPilar, panelEstacion, banca, planta };
+    // Césped corto con matas más oscuras: jardines y claros al aire libre.
+    const cesped = () => generar('cesped', (() => {
+      const n = crearRuido(azar(61));
+      return (u, v, o) => {
+        const mata = fbm(n, u * 6, v * 6, 6, 6, 3), hoja = n(u * 200, v * 200, 200, 200), brizna = n(u * 240, v * 60, 240, 60);
+        const l = 0.82 + (mata - 0.5) * 0.34 + (hoja - 0.5) * 0.18 + (brizna - 0.5) * 0.12;
+        o[0] = 118 * l; o[1] = 150 * l; o[2] = 86 * l; o[3] = 0.4 + hoja * 0.4 + brizna * 0.2;
+      };
+    })(), 0.5, 1);
+
+    /* ——— Muros curvos (antecámaras, cabinas, nichos) ——— */
+    // Tramo de cilindro abierto entre dos ángulos (0° = sur, 90° = este, 180° = norte).
+    function arco(c, r, desde, hasta, y0, y1, color, material) {
+      const largo = 2 * Math.PI * r * (hasta - desde) / 360, alto = y1 - y0;
+      return el('a-cylinder', {
+        position: `${c.cx} ${(y0 + y1) / 2} ${c.cz}`, radius: r, height: alto, 'open-ended': true,
+        'theta-start': desde, 'theta-length': hasta - desde, 'segments-radial': Math.max(8, Math.round((hasta - desde) / 4)),
+        material: material ?? { ...muroDe(color, largo, alto), side: 'double' },
+      });
+    }
+    // Punto sobre un círculo y giro para mirar a su centro.
+    const enCirculo = (c, r, angulo) => ({ x: c.cx + r * Math.sin(angulo * Math.PI / 180), z: c.cz + r * Math.cos(angulo * Math.PI / 180), giro: angulo + 180 });
+    function pisoCircular(c, material) {
+      const p = el('a-circle', { class: 'interactivo piso', position: `${c.cx} 0.002 ${c.cz}`, rotation: '-90 0 0', radius: c.r, segments: 64, material });
+      p.dataset.tipo = 'piso';
+      return p;
+    }
+    // Cita en un panel claro, con barra de color y firma.
+    function cita(texto, firma, { fondo = '#f4f5f8', barra = '#7a8aa6', tinta = COLOR.tinta, acento = COLOR.oroTinta } = {}) {
+      const [cv, g] = lienzo(1024, 600, fondo);
+      g.fillStyle = barra; g.fillRect(70, 86, 6, 380);
+      g.fillStyle = tinta; g.font = `italic 400 52px ${SERIF}`;
+      let linea = '', y = 150;
+      for (const p of texto.split(' ')) {
+        const prueba = linea ? linea + ' ' + p : p;
+        if (g.measureText(prueba).width > 820 && linea) { g.fillText(linea, 110, y); linea = p; y += 70; } else linea = prueba;
+      }
+      g.fillText(linea, 110, y);
+      g.fillStyle = acento; g.font = `700 26px ${SANS}`; g.fillText(firma.toUpperCase(), 110, y + 80);
+      return cv.toDataURL('image/png');
+    }
+
+    /* ——— Portada de la sala y espacios reservados ——— */
+    // Tótem de bienvenida con la portada que entregó el colegio. Tocarla abre la ficha de la sala.
+    // La cara de atrás lleva la bienvenida (o el resumen) de la sala.
+    function totem(x, z, giro, { color = '#2c241d', marco = COLOR.oro, reverso = '#f4efe6' } = {}) {
+      const cuadrada = ambiente.portadaCuadrada;
+      const [w, h] = cuadrada ? [1.9, 1.9] : [2.56, 1.44];
+      const y = cuadrada ? 1.75 : 1.85;
+      const g = el('a-entity', { position: `${x} 0 ${z}`, rotation: `0 ${giro} 0` });
+      const abajo = y - h / 2 - 0.12;
+      sombra(x, 0, z, w + 0.2, 0.7, 0.4);
+      el('a-box', { position: `0 ${y} 0`, width: w + 0.24, height: h + 0.24, depth: 0.14, material: { color, roughness: 0.6 } }, g);
+      for (const s of [-1, 1]) {
+        el('a-box', { position: `${s * (w / 2 - 0.25)} ${abajo / 2} 0`, width: 0.09, height: abajo, depth: 0.09, material: { color, roughness: 0.5, metalness: 0.2 } }, g);
+        el('a-box', { position: `${s * (w / 2 - 0.25)} 0.015 0`, width: 0.16, height: 0.03, depth: 0.6, material: { color, roughness: 0.5, metalness: 0.2 } }, g);
+      }
+      el('a-box', { position: `0 ${y} 0.085`, width: w + 0.1, height: h + 0.1, depth: 0.02, material: { color: marco, roughness: 0.35, metalness: 0.45 } }, g);
+      const imagen = el('a-plane', { class: 'interactivo', position: `0 ${y} 0.097`, width: w, height: h,
+        material: { shader: 'flat', src: ambiente.portada + (cuadrada ? '.webp' : (movil ? '-720.webp' : '.webp')) } }, g);
+      imagen.dataset.tipo = 'portada';
+      const texto = ambiente.bienvenida ?? ambiente.resumenSala ?? '';
+      if (texto) el('a-plane', { position: `0 ${y} -0.085`, rotation: '0 180 0', width: w, height: w * 600 / 1024,
+        material: { shader: 'flat', src: cita(texto, `Sala ${String(ambiente.numero).padStart(2, '0')} · ${ambiente.titulo}`, { fondo: reverso }) } }, g);
+      const [c, sn] = [Math.abs(Math.cos(giro * Math.PI / 180)), Math.abs(Math.sin(giro * Math.PI / 180))];
+      obstaculos.push({ x, z, ancho: (c * (w + 0.24) + sn * 0.6) / 2 + 0.3, fondo: (sn * (w + 0.24) + c * 0.6) / 2 + 0.3 });
+      return g;
+    }
+    // Marco reservado: muestra qué llegará a ese lugar. Tocarlo abre la ficha de su estación.
+    const texturasReservadas = new Map();
+    function texturaReservada(titulo, detalle, color) {
+      const clave = titulo + detalle + color;
+      if (texturasReservadas.has(clave)) return texturasReservadas.get(clave);
+      const [c, g] = lienzo(384, 512, '#fbf8f2');
+      g.strokeStyle = color; g.lineWidth = 3; g.setLineDash([10, 8]);
+      g.strokeRect(26, 26, 332, 460);
+      g.setLineDash([]);
+      g.globalAlpha = 0.2; g.fillStyle = color;
+      g.beginPath(); g.arc(192, 196, 74, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(150, 172); g.lineTo(234, 172); g.moveTo(150, 200); g.lineTo(234, 200); g.moveTo(150, 228); g.lineTo(206, 228); g.stroke();
+      g.textAlign = 'center'; g.fillStyle = COLOR.tinta;
+      g.font = `400 34px ${SERIF}`; g.fillText(titulo, 192, 334, 300);
+      g.fillStyle = COLOR.oroTinta; g.font = `700 19px ${SANS}`; g.fillText(detalle.toUpperCase(), 192, 376, 300);
+      g.fillStyle = COLOR.texto2; g.font = `500 19px ${SANS}`; g.fillText('Material en preparación', 192, 440, 300);
+      const src = c.toDataURL('image/png');
+      texturasReservadas.set(clave, src);
+      return src;
+    }
+    function reservado(x, y, z, giro, { indice = 0, titulo, detalle = '', color = '#8a6a44', escala = 1, luz = 0.3 } = {}) {
+      const g = el('a-entity', { position: `${x} ${y} ${z}`, rotation: `0 ${giro} 0`, scale: `${escala} ${escala} 1` });
+      if (luz) el('a-plane', { position: '0 0.42 0.004', width: 1.5, height: 1.9, material: { shader: 'flat', src: halo(), color: '#ffdcae', transparent: true, opacity: luz, blending: 'additive', depthWrite: false } }, g);
+      el('a-box', { position: '0 0 0.025', width: 0.76, height: 1.0, depth: 0.05, material: { color: '#4a3526', roughness: 0.55 } }, g);
+      const p = el('a-plane', { class: 'interactivo', position: '0 0 0.052', width: 0.68, height: 0.92, material: { shader: 'flat', src: texturaReservada(titulo ?? ambiente.fichas[indice].titulo, detalle, color) } }, g);
+      p.dataset.tipo = 'estacion';
+      p.dataset.indice = indice;
+    }
+    // Seto bajo de jardín.
+    function seto(x, z, ancho, fondo, alto = 0.7) {
+      caja(x, alto / 2, z, ancho, alto, fondo, { color: '#55714a', roughness: 0.95 });
+      caja(x, alto + 0.02, z, ancho - 0.1, 0.06, fondo - 0.1, { color: '#62804f', roughness: 0.95 });
+    }
+
+    return { G, S, generar, roble, yeso, piedra, alfombra, terrazo, cesped, acabado, muroDe, ZOCALO, caja, piso, techo, muro, vidrio, ventana, rotulo, placa, halo, charco, cuadro, colgar, panelPilar, panelEstacion, banca, planta, arco, enCirculo, pisoCircular, cita, totem, reservado, seto };
   }
 
   // Une las piezas fijas que comparten material en una sola malla: el museo pasa de unas 750

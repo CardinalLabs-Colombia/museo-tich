@@ -1,15 +1,16 @@
 /* Salas del museo en 3D con A-Frame 1.8.0 (MIT), cargado solo cuando el visitante entra.
    Cada sala combina estaciones de consulta con un paisaje y una estructura propios.
    Moverse: tocar el piso, botones, o teclado (flechas / WASD). Tocar una pieza abre su ficha.
-   ?kiosco muestra solo la sala a pantalla completa (pantallas del colegio y capturas). */
+   ?kiosco muestra solo la sala a pantalla completa (pantallas del colegio y capturas);
+   ?kiosco&espacio=<id> la abre en uno de sus espacios (los del selector «Ir a»). */
 (() => {
   const entrar = document.querySelector('#entrar-3d');
   if (!entrar) return;
   const ambiente = JSON.parse(entrar.closest('[data-ambiente]').dataset.ambiente);
   const planLector = ambiente.numero === 1;
-  // La Sala 01 y la Cápsula tienen planta de varios espacios (scripts/sala01.js y sala06.js, sobre
-  // museo-base.js); las demás salas son un solo ambiente rectangular.
-  const planta = window.TichPlantas?.[ambiente.numero] ?? null;
+  // Cada sala es un museo de varios espacios: su planta (scripts/salaNN.js, sobre museo-base.js)
+  // define zonas, puertas, destinos del selector «Ir a» y la construcción.
+  const planta = window.TichPlantas[ambiente.numero];
   // Obras autorizadas de la Sala 01, ya validadas en el build: un cuadro con retrato por obra.
   const obrasSala = ambiente.obras ?? [];
   const obstaculos = [];
@@ -25,7 +26,8 @@
   const voz = document.querySelector('#bienvenida-audio');
   const botonVoz = controles.querySelector('[data-mover="bienvenida"]');
   const base = entrar.dataset.base;
-  const kiosco = new URLSearchParams(location.search).has('kiosco');
+  const parametros = new URLSearchParams(location.search);
+  const kiosco = parametros.has('kiosco');
   const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const movil = window.matchMedia('(max-width: 720px)').matches;
 
@@ -35,8 +37,7 @@
     { titulo: 'Crear para expresar', corto: 'La creación da lugar a la voz y a la imaginación.', texto: 'De lectores a creadores propone transformar la experiencia de lectura en relatos, reflexiones y producciones sonoras, audiovisuales o digitales. La creación da lugar a la voz y a la imaginación de cada estudiante.', color: '#c84045' },
     { titulo: 'Compartir para construir memoria', corto: 'Cada historia merece ser escuchada.', texto: 'Compartir las producciones autorizadas reconoce los aprendizajes y fortalece la memoria de la comunidad educativa. Cada historia merece ser escuchada y cada voz merece encontrar su lugar.', color: '#54a9d0' },
   ];
-  const LIMITE = planta ? null : { x: ambiente.ancho / 2 - 0.55, zMin: -ambiente.fondo / 2 + 0.62, zMax: ambiente.fondo / 2 - 0.55 };
-  const INICIO = planta ? planta.INICIO : { x: 0, y: 1.6, z: ambiente.inicio };
+  const INICIO = planta.INICIO;
 
   let escena = null, camara = null, cargando = false, animacion = null, ultimoTiempo = 0;
   let aframeCargado = null;
@@ -103,27 +104,8 @@
     g.fillText(pie, 270, inicio + lineas.length * 44 + 18, 500);
     return c.toDataURL('image/png');
   }
-  function texturaReservado(n) {
-    const [c, g] = lienzo(640, 800, '#efe8da');
-    g.strokeStyle = '#cbbd9f'; g.lineWidth = 3; g.setLineDash([14, 12]); g.strokeRect(46, 46, 548, 708);
-    g.setLineDash([]);
-    g.textAlign = 'center';
-    g.fillStyle = COLOR.oroTinta; g.font = `700 30px ${SANS}`; g.fillText(`ESPACIO ${String(n).padStart(2, '0')}`, 320, 330);
-    g.fillStyle = COLOR.tinta; g.font = `italic 400 52px ${SERIF}`; g.fillText('Producción', 320, 410); g.fillText('por incorporar', 320, 470);
-    g.fillStyle = COLOR.texto2; g.font = `400 26px ${SANS}`; g.fillText('tras la autorización institucional', 320, 540);
-    return c.toDataURL('image/png');
-  }
-  function texturaCartela(n) {
-    const [c, g] = lienzo(512, 320, '#fbf9f4');
-    g.fillStyle = COLOR.tinta; g.font = `400 46px ${SERIF}`; g.fillText(`Espacio ${String(n).padStart(2, '0')}`, 40, 92);
-    g.fillStyle = COLOR.texto2; g.font = `400 28px ${SANS}`;
-    g.fillText(ambiente.marcos[n - 1], 40, 156, 432);
-    g.fillText('Calendario B', 40, 198);
-    g.fillStyle = COLOR.oroTinta; g.font = `700 26px ${SANS}`; g.fillText('POR INCORPORAR', 40, 268);
-    return c.toDataURL('image/png');
-  }
 
-  /* ——— Materiales procedurales (madera, baldosa, terrazo, pasto, yeso y sombras) ———
+  /* ——— Materiales procedurales del paisaje (pasto y sombras de contacto) ———
      Se dibujan en el navegador con una semilla fija: no se descarga nada y cada visita
      ve lo mismo. Cada textura se genera una vez y se reutiliza. */
   const cacheTexturas = new Map();
@@ -151,90 +133,6 @@
     }
     g.putImageData(img, 0, 0);
   }
-  function vetas(g, r, x0, y0, ancho, alto, color, cantidad) {
-    g.strokeStyle = color;
-    g.lineWidth = 1;
-    for (let l = 0; l < cantidad; l++) {
-      const y = y0 + 3 + r() * (alto - 6);
-      const onda = 14 + r() * 18;
-      g.beginPath();
-      g.moveTo(x0, y);
-      for (let x = 0; x <= ancho; x += 12) g.lineTo(x0 + x, y + Math.sin((x + l * 41) / onda) * 1.4);
-      g.stroke();
-    }
-  }
-  // Tablas de madera: filas desplazadas, veta y juntas. Sirve para pisos y para el deck.
-  function texturaTablas(base, filas = 8, semilla = 11) {
-    return textura(`tablas${base}${filas}`, () => {
-      const S = 512, [c, g] = lienzo(S, S, base), r = azar(semilla), col = rgb(base), alto = S / filas;
-      for (let f = 0; f < filas; f++) {
-        const desfase = (f % 2) * 128 + Math.floor(r() * 64);
-        for (let k = -1; k < 2; k++) {
-          const x0 = k * 256 + desfase;
-          g.fillStyle = tono(col, (r() - 0.5) * 22);
-          g.fillRect(x0, f * alto, 256, alto);
-          vetas(g, r, x0, f * alto, 256, alto, 'rgba(60, 36, 18, 0.16)', 6);
-          g.fillStyle = 'rgba(40, 24, 12, 0.5)';
-          g.fillRect(x0, f * alto, 2, alto);
-        }
-        g.fillStyle = 'rgba(40, 24, 12, 0.45)';
-        g.fillRect(0, f * alto, S, 2);
-        g.fillRect(0, f * alto, 2, alto);
-      }
-      grano(g, S, 12, semilla);
-      return c.toDataURL('image/jpeg', 0.86);
-    });
-  }
-  // Veta neutra y clara: se multiplica por el color de cada mueble.
-  function texturaVeta() {
-    return textura('veta', () => {
-      const S = 256, [c, g] = lienzo(S, S, '#ece6dd'), r = azar(5);
-      vetas(g, r, 0, 0, S, S, 'rgba(90, 66, 44, 0.22)', 34);
-      grano(g, S, 10, 5);
-      return c.toDataURL('image/jpeg', 0.86);
-    });
-  }
-  const madera = (color, repeat = '1 1') => ({ src: texturaVeta(), color, repeat, roughness: 0.8, metalness: 0 });
-  // Baldosas o losas de piedra con junta y variación por pieza.
-  function texturaBaldosa(base, piezas = 4, junta = 'rgba(70, 58, 44, 0.35)', semilla = 23) {
-    return textura(`baldosa${base}${piezas}`, () => {
-      const S = 512, [c, g] = lienzo(S, S, base), r = azar(semilla), col = rgb(base), l = S / piezas;
-      for (let i = 0; i < piezas; i++) {
-        for (let j = 0; j < piezas; j++) {
-          g.fillStyle = tono(col, (r() - 0.5) * 16, 1.05);
-          g.fillRect(i * l, j * l, l, l);
-          for (let m = 0; m < 6; m++) {
-            g.fillStyle = `rgba(255, 255, 255, ${0.03 + r() * 0.04})`;
-            g.beginPath();
-            g.arc(i * l + r() * l, j * l + r() * l, 8 + r() * 30, 0, Math.PI * 2);
-            g.fill();
-          }
-        }
-      }
-      g.fillStyle = junta;
-      for (let i = 0; i < piezas; i++) { g.fillRect(i * l, 0, 3, S); g.fillRect(0, i * l, S, 3); }
-      grano(g, S, 10, semilla);
-      return c.toDataURL('image/jpeg', 0.86);
-    });
-  }
-  // Terrazo: base clara con lascas de piedra.
-  function texturaTerrazo(base) {
-    return textura(`terrazo${base}`, () => {
-      const S = 512, [c, g] = lienzo(S, S, base), r = azar(31);
-      const lascas = ['#d9dcdb', '#8e979b', '#c4b59a', '#76838a', '#eceae4'];
-      for (let i = 0; i < 1500; i++) {
-        g.fillStyle = lascas[i % lascas.length];
-        g.globalAlpha = 0.3 + r() * 0.35;
-        const x = r() * S, y = r() * S, t = 1 + r() * 2.6;
-        g.beginPath();
-        g.moveTo(x, y - t); g.lineTo(x + t, y); g.lineTo(x + t * 0.3, y + t); g.lineTo(x - t, y + t * 0.2);
-        g.fill();
-      }
-      g.globalAlpha = 1;
-      grano(g, S, 8, 31);
-      return c.toDataURL('image/jpeg', 0.86);
-    });
-  }
   // Pasto o tierra a distancia: manchas suaves y briznas.
   function texturaPasto(base, semilla = 41) {
     return textura(`pasto${base}`, () => {
@@ -254,20 +152,6 @@
       g.globalAlpha = 1;
       grano(g, S, 10, semilla);
       return c.toDataURL('image/jpeg', 0.84);
-    });
-  }
-  // Yeso: manchas muy suaves para que los muros no se vean de plástico.
-  function texturaYeso() {
-    return textura('yeso', () => {
-      const S = 256, [c, g] = lienzo(S, S, '#f4f1ec'), r = azar(53);
-      for (let i = 0; i < 40; i++) {
-        g.fillStyle = `rgba(${r() > 0.5 ? '255, 255, 255' : '120, 104, 84'}, 0.035)`;
-        g.beginPath();
-        g.arc(r() * S, r() * S, 12 + r() * 50, 0, Math.PI * 2);
-        g.fill();
-      }
-      grano(g, S, 7, 53);
-      return c.toDataURL('image/jpeg', 0.88);
     });
   }
   // Sombra de contacto: un degradado radial bajo cada mueble lo «asienta» en el piso.
@@ -290,17 +174,6 @@
       material: { shader: 'flat', src: texturaSombra(), transparent: true, opacity: opacidad, depthWrite: false },
     });
   }
-  // Material de piso por sala: madera, baldosa de consulta, deck, terrazo, piedra o parquet.
-  function materialPiso(numero, color, ancho, fondo) {
-    const rep = (m) => `${Math.max(1, Math.round(ancho / m))} ${Math.max(1, Math.round(fondo / m))}`;
-    const comun = { roughness: 0.82, metalness: 0, anisotropy: 8 };
-    if (numero === 2) return { ...comun, src: texturaBaldosa(color, 4), repeat: rep(2.4) };
-    if (numero === 3) return { ...comun, src: texturaTablas(color, 14, 17), repeat: rep(3.2) };
-    if (numero === 4) return { ...comun, src: texturaTerrazo(color), repeat: rep(1.6), roughness: 0.6 };
-    if (numero === 5) return { ...comun, src: texturaBaldosa(color, 2, 'rgba(90, 76, 58, 0.3)', 29), repeat: rep(3) };
-    if (numero === 6) return { ...comun, src: texturaTablas(color, 10, 19), repeat: rep(2) };
-    return { ...comun, src: texturaTablas(color, 8), repeat: rep(2) };
-  }
 
   /* ——— Construcción de la sala ——— */
   // Los valores objeto (materiales con texturas data:) se asignan después de insertar el
@@ -317,55 +190,30 @@
     return e;
   }
   function construir() {
-    contenedor.innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" loading-screen="enabled: false" keyboard-shortcuts="enterVR: false" inspector="url: about:blank" light="defaultLightsEnabled: false" fog="type: linear; color: ${NEBLINA[ambiente.numero]}; near: ${planta ? 40 : 22}; far: ${planta ? 170 : 150}" renderer="antialias: true; anisotropy: 8;${planta ? ' toneMapping: neutral; exposure: 1.05;' : ''} maxCanvasWidth: ${movil ? 1100 : 1920}; maxCanvasHeight: ${movil ? 1100 : 1920}" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .interactivo"><a-entity id="visitante" camera="fov: 72" look-controls="touchEnabled: true; pointerLockEnabled: false; magicWindowTrackingEnabled: false; reverseMouseDrag: false" position="${INICIO.x} ${INICIO.y} ${INICIO.z}"></a-entity></a-scene>`;
+    contenedor.innerHTML = `<a-scene embedded vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" loading-screen="enabled: false" keyboard-shortcuts="enterVR: false" inspector="url: about:blank" light="defaultLightsEnabled: false" fog="type: linear; color: ${NEBLINA[ambiente.numero]}; near: 40; far: 170" renderer="antialias: true; anisotropy: 8; toneMapping: neutral; exposure: 1.05; maxCanvasWidth: ${movil ? 1100 : 1920}; maxCanvasHeight: ${movil ? 1100 : 1920}" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .interactivo"><a-entity id="visitante" camera="fov: 72" look-controls="touchEnabled: true; pointerLockEnabled: false; magicWindowTrackingEnabled: false; reverseMouseDrag: false" position="${INICIO.x} ${INICIO.y} ${INICIO.z}"></a-entity></a-scene>`;
     // La cámara va en el marcado inicial: si se agrega después, A-Frame activa una cámara propia.
     escena = contenedor.querySelector('a-scene');
     camara = escena.querySelector('#visitante');
     levantarPaisaje(ambiente.numero);
-    if (planta) planta.construir({ el, sombra, lienzo, azar, SERIF, SANS, COLOR, PILARES, texturaPanel, texturaTitulo, texturaCartelaObra, obras: obrasSala, base, movil, reducido, obstaculos, ambiente });
-    else construirAmbiente();
+    planta.construir({ el, sombra, lienzo, azar, SERIF, SANS, COLOR, PILARES, texturaPanel, texturaTitulo, texturaCartelaObra, obras: obrasSala, base, movil, reducido, obstaculos, ambiente });
     activarInteraccion();
   }
 
-  // Un cuadro por obra en dos muros corridos, a dos alturas. El muro llega a 3 m y deja ver el
-  // cielo por la parte alta de los ventanales. Tocar la imagen o su cartela abre la ficha.
-  // muro: distancia del centro de la sala al eje del muro; centro y largo: tramo en z.
-  function construirMurosRetratos({ muro, centro, largo }) {
-    for (const lado of [-1, 1]) {
-      el('a-box', { position: `${lado * muro} 1.5 ${centro}`, width: 0.12, height: 3.0, depth: largo, material: { src: texturaYeso(), color: '#f1e9d8', repeat: '4 1' } });
-      el('a-box', { position: `${lado * (muro - 0.065)} 0.06 ${centro}`, width: 0.02, height: 0.12, depth: largo, color: '#3d3026' });
-    }
-    const porMuro = Math.ceil(obrasSala.length / 2);
-    const columnas = Math.max(1, Math.ceil(porMuro / 2));
-    const paso = Math.min(1.0, (largo - 1) / columnas);
-    const escala = Math.min(1, (paso - 0.12) / 0.7);
-    const mitad = (columnas - 1) * paso / 2;
-    const tamano = movil ? '320' : '480';
-    obrasSala.forEach((o, i) => {
-      const lado = i < porMuro ? -1 : 1;
-      const k = lado === -1 ? i : i - porMuro;
-      const columna = Math.floor(k / 2);
-      // Muro izquierdo: desde la entrada hacia el muro azul; derecho: de vuelta hacia la entrada.
-      const z = centro + (lado === -1 ? mitad - columna * paso : -mitad + columna * paso);
-      const y = k % 2 === 0 ? 2.33 : 1.15;
-      const g = el('a-entity', { position: `${lado * (muro - 0.07)} ${y} ${z}`, rotation: `0 ${lado === -1 ? 90 : -90} 0`, scale: `${escala} ${escala} 1` });
-      el('a-box', { position: '0 0 0.025', width: 0.7, height: 1.06, depth: 0.05, material: madera('#4a3526', '1 1') }, g);
-      el('a-plane', { position: '0 0 0.052', width: 0.62, height: 0.98, material: { shader: 'flat', color: '#fbf9f4' } }, g);
-      const foto = el('a-plane', { class: 'interactivo', position: '0 0.09 0.056', width: 0.54, height: 0.72,
-        material: o.retrato ? { shader: 'flat', src: base + o.retrato + '-' + tamano + '.webp' } : { shader: 'flat', color: '#eee7d8' } }, g);
-      if (!o.retrato) el('a-plane', { position: '0 0.09 0.058', width: 0.26, height: 0.26, material: { shader: 'flat', src: base + 'recursos/emblema.png', transparent: true, opacity: 0.55 } }, g);
-      const cartela = el('a-plane', { class: 'interactivo', position: '0 -0.38 0.056', width: 0.54, height: 0.18, material: { shader: 'flat', src: texturaCartelaObra(o) } }, g);
-      for (const parte of [foto, cartela]) { parte.dataset.tipo = 'obra'; parte.dataset.indice = i; }
-    });
-  }
 
   function activarInteraccion() {
     escena.addEventListener('click', alTocar);
     escena.addEventListener('loaded', () => {
       estado.textContent = 'Sala lista. Arrastra para mirar y toca el piso para caminar.'
         + (voz && !voz.paused ? ' Suena la bienvenida: puedes pausarla en los controles.' : '')
-        + (musica?.sonando ? ' Suena la música de la cápsula: puedes pausarla en los controles.' : '');
-      if (planta) { window.TichMuseo.entorno(escena, lienzo, planta.cielo, planta.reflejo); window.TichMuseo.fusionar(escena); }
+        + (musica?.sonando ? ' Suena la música de fondo: puedes pausarla en los controles.' : '');
+      window.TichMuseo.entorno(escena, lienzo, planta.cielo, planta.reflejo);
+      window.TichMuseo.fusionar(escena);
+      const espacio = kiosco && planta.destinos[parametros.get('espacio')];
+      if (espacio) {
+        camara.object3D.position.set(espacio.x, INICIO.y, espacio.z);
+        const mirada = camara.components['look-controls'];
+        if (mirada) mirada.yawObject.rotation.y = espacio.giro * Math.PI / 180;
+      }
       document.documentElement.dataset.recorrido = 'listo';
       if (!kiosco) contenedor.focus({ preventScroll: true });
       const lienzo3d = escena.canvas;
@@ -388,25 +236,8 @@
     6: { cielo: '#0a1837', horizonte: '#677592', tierra: '#354453', lejano: '#5b6d88', cerca: '#3e5263', arbol: '#3a5358' },
   };
 
-  function prisma(x, y, z, width, height, depth, color, rotation = '0 0 0') {
-    return el('a-box', { position: `${x} ${y} ${z}`, width, height, depth, color, rotation });
-  }
 
-  function vidrio(x, y, z, ancho, alto, rotation, opacidad = 0.16, padre = escena) {
-    el('a-plane', {
-      position: `${x} ${y} ${z}`, rotation, width: ancho, height: alto,
-      material: { shader: 'flat', color: '#bbd9e4', opacity: opacidad, transparent: true, depthWrite: false, side: 'double' },
-    }, padre);
-  }
 
-  function ventanal(lado, x, fondo, alto, color, columnas = 5) {
-    vidrio(lado * x, alto / 2, 0, fondo, alto, `0 ${lado * -90} 0`);
-    for (let i = 0; i <= columnas; i++) {
-      const z = -fondo / 2 + i * fondo / columnas;
-      prisma(lado * x, alto / 2, z, 0.12, alto, 0.12, color);
-    }
-    for (const y of [0.1, alto - 0.08]) prisma(lado * x, y, 0, 0.14, 0.15, fondo, color);
-  }
 
   function texturaCielo(paisaje, nocturno) {
     const [c, g] = lienzo(1024, 512, paisaje.cielo);
@@ -464,19 +295,8 @@
       }
     }
 
-    if (numero === 4) {
-      prisma(0, -0.13, -11, 26, 0.08, 15, '#d4cec0');
-      for (const z of [-8, -11, -14, -17]) prisma(0, -0.081, z, 26, 0.01, 0.04, '#969b99');
-      for (const x of [-11, -6, 8, 13]) {
-        const alto = 4.2 + Math.abs(x % 3) * 1.4;
-        const z = -20 + (x % 3) * 1.3;
-        prisma(x, alto / 2, z, 3.6, alto, 2.4, x % 2 ? '#b4bebc' : '#d6c7ae');
-        for (let y = 1.5; y < alto - 0.5; y += 1.1) prisma(x, y, z + 1.23, 2.7, 0.48, 0.03, '#697f8a');
-      }
-    }
-
     if (nocturno) {
-      const lago = planta?.lago ?? { x: 0, z: -16, ancho: 26, fondo: 17 };
+      const lago = planta.lago ?? { x: 0, z: -16, ancho: 26, fondo: 17 };
       el('a-plane', {
         position: `${lago.x} -0.15 ${lago.z}`, rotation: '-90 0 0', width: lago.ancho, height: lago.fondo,
         material: { color: '#4a6c86', roughness: 0.27, metalness: 0.21 },
@@ -486,220 +306,8 @@
       el('a-sphere', { position: '8 4.2 -54', radius: 2.5, material: { shader: 'flat', color: '#ffe1a3' } });
     }
 
-    if (planta?.arboles) {
-      // Árboles alrededor del edificio, fuera de su planta.
-      for (const [x, z, e] of planta.arboles) arbol(x, z, e, paleta.arbol, alturaSuelo);
-    } else if (!terraza) {
-      for (let i = 0; i < 16; i++) {
-        const lado = i % 2 ? 1 : -1;
-        const x = lado * (8 + (i * 3 % 7));
-        const z = -14 + i * 1.9;
-        arbol(x, z, 1.05 + (i * 11 % 6) * 0.18, paleta.arbol, alturaSuelo);
-      }
-      if (!nocturno && numero !== 4) {
-        for (const x of [-6, -2.5, 2.5, 6]) arbol(x, -12 - Math.abs(x), 1.4, paleta.arbol, alturaSuelo);
-      }
-    }
-  }
-
-  function estructuraAmbiente({ numero, ancho, fondo, alto, fondoMuro, muro, mueble, luz }) {
-    const lateral = ancho / 2;
-    const frente = -fondo / 2;
-    const marco = numero === 2 ? '#754735' : '#2c414f';
-
-    if (numero === 3 || numero === 5) {
-      // La tarima y sus bordes indican dónde se puede caminar en el exterior.
-      prisma(0, -0.15, 0, ancho + 0.42, 0.3, fondo + 0.42, muro);
-      for (const lado of [-1, 1]) prisma(lado * lateral, 0.19, 0, 0.18, 0.38, fondo, mueble);
-      prisma(0, 0.19, frente, ancho, 0.38, 0.18, mueble);
-      prisma(0, 0.19, -frente, ancho, 0.38, 0.18, mueble);
-      if (numero === 3) {
-        for (const x of [-lateral + 0.18, lateral - 0.18]) {
-          for (const z of [-4.9, 0, 4.9]) prisma(x, alto / 2, z, 0.19, alto, 0.19, '#78593e');
-          prisma(x, alto, 0, 0.26, 0.24, fondo, '#866549');
-        }
-        for (let z = -5.3; z < 5.9; z += 0.64) prisma(0, alto + 0.15, z, ancho + 0.4, 0.13, 0.14, '#a47c56');
-      }
-      // El rótulo ocupa solo la parte central y deja el horizonte a la vista.
-      prisma(0, alto - 0.48, frente + 0.04, 6.04, 0.96, 0.04, fondoMuro);
-      if (numero === 5) {
-        for (const x of [-2.96, 2.96]) prisma(x, (alto - 0.65) / 2, frente + 0.03, 0.1, alto - 0.65, 0.1, mueble);
-      }
-      return;
-    }
-
-    for (const lado of [-1, 1]) ventanal(lado, lateral, fondo, alto, marco);
-    for (const lado of [-1, 1]) {
-      const z = lado * fondo / 2;
-      vidrio(0, alto / 2, z, ancho, alto, '0 0 0', 0.12);
-      for (const x of [-lateral, -lateral / 2, 0, lateral / 2, lateral]) prisma(x, alto / 2, z, 0.13, alto, 0.13, marco);
-      for (const y of [0.09, alto - 0.06]) prisma(0, y, z, ancho, 0.14, 0.14, marco);
-    }
-    prisma(0, alto - 0.48, frente + 0.04, 6.04, 0.96, 0.04, fondoMuro);
-
-    if (numero === 2) {
-      const inclinacion = 13;
-      const ala = lateral / Math.cos(inclinacion * Math.PI / 180);
-      const centroY = alto + lateral * Math.tan(inclinacion * Math.PI / 180) / 2;
-      for (const lado of [-1, 1]) {
-        const estructura = el('a-entity', { position: `${lado * lateral / 2} ${centroY} 0`, rotation: `0 0 ${lado * -inclinacion}` });
-        vidrio(0, 0, 0, ala, fondo, '90 0 0', 0.12, estructura);
-        for (const z of [frente, -2.7, 0, 2.7, -frente]) prisma(lado * lateral / 2, centroY, z, ala, 0.14, 0.13, marco, `0 0 ${lado * -inclinacion}`);
-      }
-    } else if (numero === 6) {
-      vidrio(0, alto, 0, ancho, fondo, '90 0 0', 0.09);
-      for (const x of [-lateral, -2.8, 0, 2.8, lateral]) prisma(x, alto, 0, 0.14, 0.14, fondo, marco);
-    } else {
-      el('a-box', { position: `0 ${alto + 0.06} 0`, width: ancho + 0.5, height: 0.18, depth: fondo + 0.4, material: { shader: 'flat', color: '#e4e1d8' } });
-    }
-    for (const z of [frente + 1.5, 0, -frente - 1.5]) {
-      el('a-plane', { rotation: '90 0 0', position: `0 ${alto - 0.045} ${z}`, width: ancho * 0.55, height: 0.09, material: { shader: 'flat', color: luz } });
-    }
-  }
-
-  function construirAmbiente() {
-    const { numero, ancho, fondo, alto, muro, fondoMuro, piso, mueble, luz, fichas } = ambiente;
-    const frente = -fondo / 2;
-    const lateral = ancho / 2;
-    const metal = '#b89457';
-    const papel = '#f7f3ea';
-
-    function caja(x, y, z, width, height, depth, color, padre = escena, rotation = '0 0 0') {
-      const acabado = typeof color === 'string' ? { color } : { material: color };
-      return el('a-box', { position: `${x} ${y} ${z}`, width, height, depth, rotation, ...acabado }, padre);
-    }
-    function plano(x, y, z, width, height, material) {
-      return el('a-plane', { position: `${x} ${y} ${z}`, width, height, material });
-    }
-    function cilindro(x, y, z, radius, height, color) {
-      return el('a-cylinder', { position: `${x} ${y} ${z}`, radius, height, color, 'segments-radial': 24 });
-    }
-    function muebleSolido(x, z, ancho, fondo) {
-      obstaculos.push({ x, z, ancho: ancho / 2 + 0.35, fondo: fondo / 2 + 0.35 });
-      sombra(x, 0, z, ancho, fondo);
-    }
-
-    const suelo = el('a-plane', { class: 'interactivo piso', position: '0 0.002 0', rotation: '-90 0 0', width: ancho, height: fondo, material: materialPiso(numero, piso, ancho, fondo) });
-    suelo.dataset.tipo = 'piso';
-    estructuraAmbiente(ambiente);
-    // Luz de cielo (hemisférica) + sol bajo: volúmenes legibles sin perder la claridad.
-    el('a-entity', { light: `type: ambient; color: ${luz}; intensity: 0.6` });
-    el('a-entity', { light: `type: hemisphere; color: #f4f8ff; groundColor: ${piso}; intensity: 0.8` });
-    el('a-entity', { light: 'type: directional; color: #fff6e8; intensity: 1.05', position: '3 6 4' });
-
-    const nombre = lienzo(1536, 256, fondoMuro);
-    nombre[1].textAlign = 'center';
-    nombre[1].fillStyle = '#f3d592';
-    nombre[1].font = `600 92px ${SERIF}`;
-    nombre[1].fillText(ambiente.nombre, 768, 160, 1420);
-    plano(0, alto - 0.47, frente + 0.07, 6, 1, { shader: 'flat', src: nombre[0].toDataURL('image/png') });
-
-    const centros = [-ancho * 0.28, 0, ancho * 0.28];
-    function mural(lado, z, ancho, alto, dibujar) {
-      const [canvas, ctx] = lienzo(640, 400, fondoMuro);
-      ctx.strokeStyle = '#e7c78c';
-      ctx.fillStyle = '#e7c78c';
-      dibujar(ctx);
-      el('a-plane', {
-        position: `${lado * (lateral - 0.075)} 1.92 ${z}`,
-        rotation: `0 ${lado * -90} 0`,
-        width: ancho, height: alto,
-        material: { shader: 'flat', src: canvas.toDataURL('image/png') },
-      });
-    }
-
-    // Cada ambiente organiza su mobiliario alrededor de los tres temas de consulta.
-    if (numero === 2) {
-      for (const x of centros) {
-        caja(x, 1.45, frente + 0.26, 2.65, 2.45, 0.37, madera(mueble));
-        for (const y of [0.35, 1.05, 2.55]) caja(x, y, frente + 0.5, 2.75, 0.1, 0.46, metal);
-        for (let i = 0; i < 5; i++) caja(x - 0.88 + i * 0.39, 0.68, frente + 0.46, 0.27, 0.52 + (i % 2) * 0.12, 0.16, i % 2 ? '#caad80' : '#e7d8bd');
-      }
-      for (const lado of [-1, 1]) mural(lado, -1.5, 3.2, 2, (g) => {
-        for (let i = 0; i < 3; i++) {
-          const x = 48 + i * 197;
-          g.strokeRect(x, 55, 154, 290);
-          g.fillRect(x + 18, 85, 118, 36);
-          for (let fila = 0; fila < 5; fila++) g.fillRect(x + 18, 160 + fila * 30, 118 - (fila % 3) * 14, 4);
-        }
-      });
-      for (const x of [-2.4, 2.4]) {
-        caja(x, 0.48, -0.7, 1.7, 0.96, 0.54, madera(mueble));
-        caja(x, 1.0, -0.7, 2, 0.12, 0.93, '#d2bb97', escena, '12 0 0');
-        caja(x, 1.09, -0.7, 1.16, 0.035, 0.62, papel, escena, '12 0 0');
-        muebleSolido(x, -0.7, 2, 1);
-      }
-    } else if (numero === 3) {
-      for (const x of centros) {
-        caja(x, 0.5, frente + 0.8, 2, 0.95, 0.92, mueble);
-        caja(x, 1.01, frente + 0.8, 2.1, 0.1, 1.0, madera('#bd966b', '2 1'));
-        muebleSolido(x, frente + 0.8, 2.1, 1);
-      }
-      caja(0, 2.65, frente + 0.18, 4.3, 0.21, 0.18, mueble);
-      for (let i = 0; i < 21; i++) {
-        const alturaBarra = 0.03 + Math.pow(Math.sin(i * 0.68), 2) * 0.12;
-        caja((i - 10) * 0.16, 2.65, frente + 0.29, 0.05, alturaBarra, 0.04, '#dbc194');
-      }
-      cilindro(0, 0.36, -0.4, 0.62, 0.72, mueble);
-      el('a-cylinder', { position: '0 0.76 -0.4', radius: 0.86, height: 0.11, 'segments-radial': 24, material: madera('#bd966b') });
-      muebleSolido(0, -0.4, 1.72, 1.72);
-    } else if (numero === 4) {
-      caja(0, 1.83, frente + 0.21, ancho - 2.4, 1.66, 0.25, '#6985a2');
-      caja(0, 1.06, frente + 0.4, ancho - 2.2, 0.1, 0.34, '#e0c383');
-      mural(-1, -1.6, 3.8, 2.35, (g) => {
-        g.font = `700 48px ${SERIF}`;
-        g.fillText('Mesa de edición', 52, 100);
-        g.fillRect(52, 132, 536, 5);
-        g.strokeRect(52, 173, 225, 174);
-        for (let fila = 0; fila < 6; fila++) g.fillRect(311, 173 + 33 * fila, 265 - (fila % 3) * 20, 5);
-      });
-      for (const x of [-3.8, 3.8]) {
-        caja(x, 0.48, -1.05, 2.65, 0.92, 0.67, mueble);
-        caja(x, 1.0, -1.05, 2.95, 0.11, 1.08, '#eee4cd');
-        caja(x - 0.36, 1.33, -1.23, 0.82, 0.46, 0.07, fondoMuro);
-        muebleSolido(x, -1.05, 2.95, 1.08);
-      }
-    } else if (numero === 5) {
-      for (const x of centros) {
-        for (const pie of [-1.18, 1.18]) caja(x + pie, 0.75, frente + 0.34, 0.09, 1.5, 0.1, metal);
-        caja(x, 0.43, frente + 1.4, 1.2, 0.86, 1.14, '#e9dac1');
-        caja(x, 0.88, frente + 1.4, 1.26, 0.06, 1.2, metal);
-        muebleSolido(x, frente + 1.4, 1.26, 1.2);
-      }
-      caja(0, 0.24, 0.85, 2.3, 0.48, 0.7, madera('#8a6744', '2 1'));
-      muebleSolido(0, 0.85, 2.3, 0.7);
-    } else if (numero === 6) {
-      for (const lado of [-1, 1]) {
-        const x = lado * (lateral - 0.46);
-        for (const z of obrasSala.length ? [-4.5, -2.45] : [-4.5, -2.45, -0.4]) {
-          caja(x, 1.63, z, 0.66, 2.95, 1.75, madera(mueble, '1 2'));
-          for (const y of [0.55, 1.15, 1.75, 2.35]) {
-            caja(x - lado * 0.15, y, z, 0.81, 0.06, 1.77, metal);
-            for (const offset of [-0.47, 0, 0.47]) caja(x - lado * 0.29, y + 0.18, z + offset, 0.45, 0.3, 0.39, offset ? '#d4b687' : '#eadcc2');
-          }
-          muebleSolido(x, z, 0.81, 1.77);
-        }
-      }
-      caja(0, 0.42, -0.3, 2.3, 0.84, 1.03, madera(mueble, '2 1'));
-      caja(0, 0.88, -0.3, 2.48, 0.11, 1.17, metal);
-      caja(0, 1.06, -0.3, 1.45, 0.26, 0.66, '#344956');
-      muebleSolido(0, -0.3, 2.48, 1.17);
-      if (obrasSala.length) construirMurosRetratos({ muro: lateral - 0.06, centro: 2.5, largo: 7.4 });
-    }
-
-    fichas.forEach((ficha, indice) => {
-      const x = centros[indice];
-      const z = frente + (numero === 2 ? 0.54 : 0.44);
-      if (numero === 3) caja(x, 1.3, z - 0.1, 0.15, 2.55, 0.14, mueble);
-      const panelAncho = numero === 3 ? 2.18 : 2.6;
-      caja(x, 1.84, z - 0.04, panelAncho + 0.13, 1.53, 0.07, metal);
-      const corto = obrasSala.length ? ficha.texto.split(': ')[0].split('. ')[0].replace(/\.$/, '') + '.' : 'Espacio reservado para contenidos autorizados.';
-      const textura = texturaPanel({ ...ficha, corto, color: metal }, indice);
-      const panel = plano(x, 1.84, z, panelAncho, 1.43, { shader: 'flat', src: textura });
-      panel.classList.add('interactivo');
-      panel.dataset.tipo = 'estacion';
-      panel.dataset.indice = indice;
-    });
+    // Árboles alrededor del edificio, fuera de su planta.
+    for (const [x, z, e] of planta.arboles ?? []) arbol(x, z, e, paleta.arbol, alturaSuelo);
   }
 
   /* ——— Movimiento ——— */
@@ -709,12 +317,10 @@
   const libre = (p) => !obstaculos.some((o) => Math.abs(o.x - p.x) < o.ancho && Math.abs(o.z - p.z) < o.fondo);
   const distancia = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
   function transitable(p) {
-    if (!planta) return p.x >= -LIMITE.x && p.x <= LIMITE.x && p.z >= LIMITE.zMin && p.z <= LIMITE.zMax;
     return Object.values(planta.zonas).some((r) => dentro(r, p)) || planta.puertas.some((r) => dentro(r, p));
   }
   // El punto transitable más cercano: un toque fuera del área de paso camina hasta su borde.
   function cercano(p) {
-    if (!planta) return { x: Math.max(-LIMITE.x, Math.min(LIMITE.x, p.x)), z: Math.max(LIMITE.zMin, Math.min(LIMITE.zMax, p.z)) };
     if (transitable(p)) return { x: p.x, z: p.z };
     let mejor = null;
     for (const r of Object.values(planta.zonas)) {
@@ -747,10 +353,24 @@
     }
     return null;
   }
-  // Rodea un mueble por una o dos de sus esquinas (la ruta más corta que quede libre).
+  // Une los muebles que se tocan (una mesa con sus bancas, por ejemplo) en una sola caja.
+  function grupo(o) {
+    let [x0, x1, z0, z1] = [o.x - o.ancho, o.x + o.ancho, o.z - o.fondo, o.z + o.fondo];
+    for (let cambio = true; cambio;) {
+      cambio = false;
+      for (const b of obstaculos) {
+        if (b.x - b.ancho > x1 || b.x + b.ancho < x0 || b.z - b.fondo > z1 || b.z + b.fondo < z0) continue;
+        const caja = [Math.min(x0, b.x - b.ancho), Math.max(x1, b.x + b.ancho), Math.min(z0, b.z - b.fondo), Math.max(z1, b.z + b.fondo)];
+        if (caja.some((v, i) => v !== [x0, x1, z0, z1][i])) { [x0, x1, z0, z1] = caja; cambio = true; }
+      }
+    }
+    return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, ancho: (x1 - x0) / 2, fondo: (z1 - z0) / 2 };
+  }
+  // Rodea un mueble (o un grupo de muebles) por una o dos de sus esquinas: la ruta más corta libre.
   function rodeo(origen, destino) {
-    const o = obstaculoEn(origen, destino);
-    if (!o) return null;
+    const primero = obstaculoEn(origen, destino);
+    if (!primero) return null;
+    const o = grupo(primero);
     const esquinas = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => ({ x: o.x + a * (o.ancho + 0.25), z: o.z + b * (o.fondo + 0.25) }))
       .filter((c) => transitable(c) && libre(c));
     const libreEntre = (a, b) => distancia(destinoSeguro(a, b), b) < 0.01;
@@ -791,7 +411,6 @@
     return null;
   }
   function ruta(origen, destino) {
-    if (!planta) return [destino];
     let mejor = null;
     for (const a of zonasDe(origen)) {
       for (const b of zonasDe(destino)) {
@@ -907,7 +526,7 @@
   // Sala 01: el selector «Ir a» camina hasta cada espacio y orienta la vista.
   const irA = controles.querySelector('#ir-a');
   irA?.addEventListener('change', () => {
-    const d = planta?.destinos[irA.value];
+    const d = planta.destinos[irA.value];
     if (d && camara) {
       estado.textContent = `Caminando hacia: ${irA.selectedOptions[0].textContent}.`;
       deslizar({ x: d.x, z: d.z }, { giro: d.giro });
@@ -949,7 +568,26 @@
     const datos = ficha.querySelector('#ficha-datos');
     const texto = ficha.querySelector('#ficha-texto');
     const span = (contenido) => { const s = document.createElement('span'); s.textContent = contenido; return s; };
-    if (objetivo.dataset.tipo === 'estacion') {
+    if (objetivo.dataset.tipo === 'portada') {
+      // Portada de la sala en el tótem de bienvenida: título, bienvenida y, si existe, la edición.
+      titulo.textContent = ambiente.titulo;
+      datos.replaceChildren(span('Sala ' + String(ambiente.numero).padStart(2, '0')), span(ambiente.calendario));
+      texto.textContent = ambiente.bienvenida ? `«${ambiente.bienvenida}»` : ambiente.resumenSala;
+      if (ambiente.edicion) {
+        const extra = document.createElement('div');
+        extra.className = 'ficha-extra';
+        const ir = document.createElement('a');
+        ir.className = 'boton boton-oro';
+        ir.href = ambiente.edicion;
+        ir.target = '_blank';
+        ir.rel = 'noopener noreferrer';
+        ir.textContent = 'Leer la revista';
+        ir.append(span(' (se abre en otra pestaña)'));
+        ir.lastChild.className = 'visualmente-oculto';
+        extra.append(ir);
+        ficha.querySelector('.ficha-cuerpo').append(extra);
+      }
+    } else if (objetivo.dataset.tipo === 'estacion') {
       const estacion = ambiente.fichas[Number(objetivo.dataset.indice)];
       titulo.textContent = estacion.titulo;
       datos.textContent = ambiente.calendario;
@@ -992,11 +630,6 @@
         const p = document.createElement('p'); p.textContent = 'Enlace por confirmar.'; extra.append(p);
       }
       ficha.querySelector('.ficha-cuerpo').append(extra);
-    } else {
-      const n = Number(objetivo.dataset.indice);
-      titulo.textContent = ambiente.marcos[n - 1];
-      datos.replaceChildren(span('Plan Lector 2026'), span('Calendario B'));
-      texto.textContent = 'Este marco está reservado para una producción de los estudiantes. Se exhibirá cuando cuente con la autorización institucional y la revisión de derechos y datos personales.';
     }
     teclas.clear();
     if (!ficha.open) ficha.showModal();
@@ -1042,8 +675,8 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) voz.pause(); });
   }
 
-  /* ——— Música de fondo (Cápsula del Tiempo) ———
-     Composición original en bucle (herramientas/musica_capsula.py). Se reproduce con Web Audio para
+  /* ——— Música de fondo (Revista y Cápsula del Tiempo) ———
+     Composiciones originales en bucle (herramientas/musica_*.py). Se reproducen con Web Audio para
      que el bucle empalme sin silencio; empieza con el clic de entrada, sube despacio y se pausa con
      el botón «Pausar música», al salir del recorrido o al cambiar de pestaña. */
   const botonMusica = controles.querySelector('[data-mover="musica"]');

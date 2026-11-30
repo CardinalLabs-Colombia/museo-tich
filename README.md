@@ -173,9 +173,20 @@ La lista completa está en la página `/creditos/` del sitio.
 
 ### Ambientes 3D
 
-Las seis salas tienen un recorrido local en A-Frame. Los ambientes, su texto introductorio y sus fichas de consulta se editan en `src/data/ambientes.mjs`. La geometría y los controles se mantienen en `public/scripts/recorrido.js`. Las vistas de entrada son capturas de los recorridos reales. A-Frame se carga al iniciar la visita. Las fichas HTML se pueden leer sin WebGL.
+Las seis salas tienen un recorrido local en A-Frame, cada una como un museo pequeño de varios espacios. Los ambientes, sus espacios («Ir a»), su texto introductorio y sus fichas de consulta se editan en `src/data/ambientes.mjs`. Cada sala tiene su planta en `public/scripts/salaNN.js` (zonas, puertas, destinos y construcción), sobre las piezas comunes de `public/scripts/museo-base.js`. Los controles, el paisaje y el movimiento están en `public/scripts/recorrido.js`. Las vistas de entrada son capturas de los recorridos reales. A-Frame se carga al iniciar la visita. Las fichas HTML se pueden leer sin WebGL.
 
-Los paisajes se dibujan localmente con geometría sencilla y texturas generadas en el navegador. La pérgola de escucha y la terraza son espacios al aire libre. Los bordes de las plataformas delimitan el área transitable. La galería del Plan Lector, la hemeroteca, la redacción y el archivo tienen vistas al exterior por sus ventanales.
+Los paisajes se dibujan localmente con geometría sencilla y texturas generadas en el navegador. Las rutas pasan por las puertas y rodean los muebles. Con `?kiosco&espacio=<id>` la sala se abre a pantalla completa en uno de sus espacios (pantallas del colegio y capturas).
+
+| Sala | Espacios | Planta |
+| --- | --- | --- |
+| 01 · De lectores a creadores | vestíbulo, galería con nichos, sala visual, sala audiovisual, patio | `sala01.js` |
+| 02 · Revista escolar | vestíbulo con la portada de la revista, pabellón de vidrio con mesas de consulta, galería de páginas destacadas, jardín de lectura | `sala02.js` |
+| 03 · Voces y relatos | claro con pérgola, estudio con tres cabinas de escucha, círculo de relatos | `sala03.js` |
+| 04 · Tich en noticias | vestíbulo con periódico mural, sala de redacción con tablero de titulares, estudio de transmisión | `sala04.js` |
+| 05 · Colección destacada | logia de columnas, galería de los dos calendarios, terraza del atardecer | `sala05.js` |
+| 06 · Cápsula del tiempo | antecámara, galería abovedada, archivo de memoria, observatorio | `sala06.js` |
+
+En las salas 02 a 05, un tótem muestra la portada que entregó el colegio y abre la ficha de la sala. Mientras llega el material, las obras son marcos, vitrinas y pedestales reservados; cada uno abre la ficha de su estación.
 
 El catálogo aportado contiene 38 fichas de la Sala 01. El documento fuente y la planilla se mantienen fuera del repositorio. Al repositorio solo llegan, con el conversor, los datos y retratos de las obras autorizadas (ver la sección siguiente). El estado de preparación de las demás salas corresponde al contenido de sus exposiciones.
 
@@ -235,7 +246,9 @@ archivo.
 ## Portadas, bienvenida y anfitriones
 
 - **Portadas de las salas** (`public/recursos/portadas/`): recursos institucionales entregados con el
-  paquete de migración, en la cabecera de cada sala. La Sala 02 muestra el logotipo de la revista
+  paquete de migración, en la cabecera de cada sala, en el directorio de la recepción y en el tótem
+  de entrada de cada sala 3D. La portada actual de la Sala 01 es también la imagen clicable de la
+  recepción y de la portada del sitio. La Sala 02 muestra el logotipo de la revista
   «Letras en Movimiento».
 - **Bienvenida de la Sala 01** (`public/recursos/audio/bienvenida-sala01.mp3`): grabación editada por
   J.L. Santos, recomprimida a 96 kbps. Se escucha con el reproductor del navegador, con
@@ -296,3 +309,13 @@ python herramientas/musica_capsula.py public/recursos/audio/capsula-ambiente.mp3
 - Empieza con el clic de entrada al recorrido y sube en 2,5 s.
 - Se reproduce con Web Audio, para que el bucle empalme sin silencio.
 - Se pausa con «Pausar música», al salir o al cambiar de pestaña.
+
+**Música de la Revista escolar** (`public/recursos/audio/revista-ambiente.mp3`, 91 s en bucle,
+1,3 MB): pieza acústica original a 84 pulsos por minuto, con guitarra punteada, piano eléctrico,
+bajo, percusión muy ligera y un motivo de vibráfono. Funciona igual que la de la Cápsula. La canción
+que llegó con el paquete para esta sala es comercial y no tiene permiso de publicación, así que no
+se usa; si el colegio consigue la licencia, basta con reemplazar el archivo.
+
+```powershell
+python herramientas/musica_revista.py public/recursos/audio/revista-ambiente.mp3
+```
